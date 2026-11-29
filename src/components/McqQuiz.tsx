@@ -14,7 +14,13 @@ const sectionLabel: Record<string, string> = {
   grammar: "Grammar",
 };
 
-export function McqQuiz({ set }: { set: McqSet }) {
+export function McqQuiz({
+  set,
+  showSetSwitcher = true,
+}: {
+  set: McqSet;
+  showSetSwitcher?: boolean;
+}) {
   const reduce = useReducedMotion();
   const { data: session } = useSession();
   const [index, setIndex] = useState(0);
@@ -103,19 +109,21 @@ export function McqQuiz({ set }: { set: McqSet }) {
       </div>
 
       <div className="mb-4 flex gap-2">
-        {(["set-1", "set-2", "set-3"] as const).map((id) => (
-          <Link
-            key={id}
-            href={`/practice/mcq/${id}`}
-            className={`rounded-xl px-3 py-1.5 text-xs font-semibold ${
-              set.id === id
-                ? "bg-brand text-white"
-                : "bg-white/70 text-muted hover:text-ink"
-            }`}
-          >
-            {id.replace("set-", "Set ")}
-          </Link>
-        ))}
+        {showSetSwitcher
+          ? (["set-1", "set-2", "set-3"] as const).map((id) => (
+              <Link
+                key={id}
+                href={`/practice/mcq/${id}`}
+                className={`rounded-xl px-3 py-1.5 text-xs font-semibold ${
+                  set.id === id
+                    ? "bg-brand text-white"
+                    : "bg-white/70 text-muted hover:text-ink"
+                }`}
+              >
+                {id.replace("set-", "Set ")}
+              </Link>
+            ))
+          : null}
       </div>
 
       <AnimatePresence mode="wait">

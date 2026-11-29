@@ -6,6 +6,14 @@ import { AuthBar } from "@/components/AuthBar";
 
 const modules = [
   {
+    href: "/ixl",
+    eyebrow: "Skill plan",
+    title: "IXL-style Learn & Practice",
+    blurb: "Unit path + skill levels. Learn first, then practice with SmartScore.",
+    meta: "10 units",
+    tone: "from-[#7c3aed] to-[#0ea5e9]",
+  },
+  {
     href: "/practice/mcq/set-1",
     eyebrow: "Objective · 3 sets",
     title: "MCQ Quizzes",
