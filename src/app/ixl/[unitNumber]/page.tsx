@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
+import { AuthBar } from "@/components/AuthBar";
 import { auth } from "@/lib/auth";
 import {
   getIxlSkillSmartScore,
@@ -50,12 +51,15 @@ export default async function IxlUnitSkillsPage({
 
   return (
     <main className="mx-auto w-full max-w-3xl px-5 py-10 sm:px-8 sm:py-14">
-      <Link
-        href="/ixl"
-        className="text-sm font-semibold text-brand hover:underline"
-      >
-        ← Back to skill plan
-      </Link>
+      <div className="mb-4 flex items-start justify-between gap-4">
+        <Link
+          href="/ixl"
+          className="text-sm font-semibold text-brand hover:underline"
+        >
+          ← Back to path
+        </Link>
+        <AuthBar />
+      </div>
 
       <h1
         className="mt-4 text-4xl font-semibold text-ink sm:text-5xl"
@@ -75,7 +79,9 @@ export default async function IxlUnitSkillsPage({
         {ixlSkills.map((skill, idx) => {
           const hasPractice = counts[idx] > 0;
           const progress = smartScores ? smartScores[idx] : null;
-          const label = progress ? `SmartScore ${progress.smartScore}/100` : "Level 1";
+          const label = progress
+            ? `SmartScore ${progress.smartScore}/100 · L${progress.level}`
+            : "SmartScore 0 · start practice";
 
           return (
             <Link

@@ -195,50 +195,27 @@ export async function getSkillPracticeCount(args: {
   return prisma.question.count({ where });
 }
 
+/** Skill keys that currently have practice items for a unit. */
+export async function getPracticeSkillKeysForUnit(unitId: string) {
+  const keys: string[] = [];
+  for (const skill of ixlSkills) {
+    const count = await getSkillPracticeCount({ unitId, skill });
+    if (count > 0) keys.push(skill.key);
+  }
+  return keys;
+}
+
 export async function getIxlSkillSmartScore(args: {
   userId: string;
   unitId: string;
   skill: IxlSkillDef;
 }) {
-  const where = buildQuestionWhereForSkill(args);
-
-  const questions = await prisma.question.findMany({
-    where,
-    select: { id: true },
+  const { readSkillSmartScore } = await import("@/lib/skillProgress");
+  return readSkillSmartScore({
+    userId: args.userId,
+    unitId: args.unitId,
+    skillKey: args.skill.key,
   });
-
-  if (questions.length === 0) {
-    return { smartScore: 0, level: 1, answeredCount: 0 };
-  }
-
-  const questionIds = questions.map((q) => q.id);
-
-  const agg = await prisma.attemptAnswer.aggregate({
-    where: {
-      attempt: { userId: args.userId },
-      questionId: { in: questionIds },
-    },
-    _sum: { score: true, maxScore: true },
-    _count: { _all: true },
-  });
-
-  const sumScore = agg._sum.score ?? 0;
-  const sumMax = agg._sum.maxScore ?? 0;
-  const answeredCount = agg._count._all ?? 0;
-
-  const smartScore =
-    sumMax > 0 ? Math.max(0, Math.min(100, Math.round((sumScore / sumMax) * 100))) : 0;
-
-  const level =
-    smartScore >= 90
-      ? 4
-      : smartScore >= 70
-        ? 3
-        : smartScore >= 40
-          ? 2
-          : 1;
-
-  return { smartScore, level, answeredCount };
 }
 
 export function asRecord(value: Prisma.JsonValue): Record<string, unknown> {

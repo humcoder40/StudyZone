@@ -9,6 +9,7 @@ import {
   getUnitContentSnippet,
   parseIxlSkillKey,
 } from "@/lib/ixl";
+import { SMART_SCORE_TARGET, smartScoreLabel } from "@/lib/smartScore";
 
 export const dynamic = "force-dynamic";
 
@@ -43,7 +44,8 @@ export default async function IxlSkillLearnPage({
     : null;
 
   const level = progress?.level ?? 1;
-  const smartScoreLabel = progress ? `${progress.smartScore}/100` : "—";
+  const scoreText = progress ? `${progress.smartScore}/100` : "—";
+  const statusText = progress ? smartScoreLabel(progress.smartScore) : null;
 
   return (
     <main className="mx-auto w-full max-w-3xl px-5 py-10 sm:px-8 sm:py-14">
@@ -68,11 +70,14 @@ export default async function IxlSkillLearnPage({
         </p>
         <p className="mt-1 text-2xl font-bold text-ink">Level {level}</p>
         <p className="mt-1 text-sm text-muted">
-          SmartScore {smartScoreLabel}
+          SmartScore {scoreText} · goal {SMART_SCORE_TARGET}
         </p>
+        {statusText ? (
+          <p className="mt-1 text-sm font-medium text-ink">{statusText}</p>
+        ) : null}
         {!userId ? (
           <p className="mt-2 text-sm font-medium text-ink">
-            Log in to save progress.
+            Log in to save SmartScore across sessions.
           </p>
         ) : null}
       </div>

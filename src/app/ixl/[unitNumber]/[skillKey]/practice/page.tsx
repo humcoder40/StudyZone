@@ -1,18 +1,22 @@
 import Link from "next/link";
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { PracticeShell } from "@/components/PracticeShell";
-import { McqQuiz } from "@/components/McqQuiz";
+import { SkillPractice } from "@/components/SkillPractice";
 import { AiAnswerPanel } from "@/components/AiAnswerPanel";
 import { EnToUrduPanel } from "@/components/EnToUrduPanel";
+import { auth } from "@/lib/auth";
 import {
   buildMcqSetFromQuestions,
   buildPairsFromQuestions,
   buildShortQuestionsFromQuestions,
   buildTranslationItemsFromQuestions,
+  getIxlSkillSmartScore,
   getIxlUnitByNumber,
   getQuestionsForIxlSkill,
   parseIxlSkillKey,
 } from "@/lib/ixl";
+import { SMART_SCORE_TARGET } from "@/lib/smartScore";
 
 export const dynamic = "force-dynamic";
 
@@ -32,20 +36,17 @@ export default async function IxlSkillPracticePage({
   if (!skill) notFound();
 
   const questions = await getQuestionsForIxlSkill({ unitId: unit.id, skill });
-
   const hasPractice = questions.length > 0;
+  const learnHref = `/ixl/${unit.number}/${skill.key}`;
 
   if (!hasPractice) {
     return (
-      <PracticeShell
-        eyebrow={`Unit ${unit.number}`}
-        title={skill.title}
-      >
+      <PracticeShell eyebrow={`Unit ${unit.number}`} title={skill.title}>
         <p className="mb-4 text-sm leading-relaxed text-muted">
           No practice items exist for this skill yet.
         </p>
         <Link
-          href={`/ixl/${unit.number}/${skill.key}`}
+          href={learnHref}
           className="text-sm font-semibold text-brand hover:underline"
         >
           ← Back to Learn
@@ -56,12 +57,31 @@ export default async function IxlSkillPracticePage({
 
   if (skill.kind === "mcq") {
     const set = buildMcqSetFromQuestions({ questions, skill });
+    const session = await auth.api.getSession({ headers: await headers() });
+    const userId = session?.user?.id as string | undefined;
+    const progress = userId
+      ? await getIxlSkillSmartScore({
+          userId,
+          unitId: unit.id,
+          skill,
+        })
+      : { smartScore: 0 };
+
     return (
       <PracticeShell eyebrow={`Unit ${unit.number}`} title={skill.title}>
-        <p className="mb-4 text-xs font-medium tracking-wide text-muted uppercase">
-          Loaded from Neon · skill practice
+        <p className="mb-4 text-sm leading-relaxed text-muted">
+          IXL-style session: answer one question at a time. Reach SmartScore{" "}
+          <strong>{SMART_SCORE_TARGET}</strong> to clear this skill.
         </p>
-        <McqQuiz set={set} showSetSwitcher={false} />
+        <SkillPractice
+          set={set}
+          unitId={unit.id}
+          unitNumber={unit.number}
+          skillKey={skill.key}
+          skillTitle={skill.title}
+          initialSmartScore={progress.smartScore}
+          learnHref={learnHref}
+        />
       </PracticeShell>
     );
   }
@@ -70,8 +90,9 @@ export default async function IxlSkillPracticePage({
     const shortQuestions = buildShortQuestionsFromQuestions({ questions });
     return (
       <PracticeShell eyebrow={`Unit ${unit.number}`} title={skill.title}>
-        <p className="mb-4 text-xs font-medium tracking-wide text-muted uppercase">
-          Loaded from Neon · skill practice
+        <p className="mb-4 text-sm leading-relaxed text-muted">
+          Open answers still use model / AI check. MCQ skills use the full
+          SmartScore loop.
         </p>
         <div className="grid gap-5">
           {shortQuestions.map((q) => (
@@ -96,8 +117,9 @@ export default async function IxlSkillPracticePage({
 
     return (
       <PracticeShell eyebrow={`Unit ${unit.number}`} title={skill.title}>
-        <p className="mb-4 text-xs font-medium tracking-wide text-muted uppercase">
-          Loaded from Neon · skill practice
+        <p className="mb-4 text-sm leading-relaxed text-muted">
+          Open answers still use model / AI check. MCQ skills use the full
+          SmartScore loop.
         </p>
         <div className="grid gap-5">
           {enUr.map((t) => (
@@ -123,8 +145,9 @@ export default async function IxlSkillPracticePage({
     const pairs = buildPairsFromQuestions({ questions });
     return (
       <PracticeShell eyebrow={`Unit ${unit.number}`} title={skill.title}>
-        <p className="mb-4 text-xs font-medium tracking-wide text-muted uppercase">
-          Loaded from Neon · skill practice
+        <p className="mb-4 text-sm leading-relaxed text-muted">
+          Open answers still use model / AI check. MCQ skills use the full
+          SmartScore loop.
         </p>
         <div className="grid gap-5">
           {pairs.map((p) => (
@@ -144,4 +167,3 @@ export default async function IxlSkillPracticePage({
 
   return null;
 }
-
