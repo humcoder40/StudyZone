@@ -12,10 +12,10 @@ export function PracticeShell({
   return (
     <main className="mx-auto w-full max-w-3xl flex-1 px-5 py-8 sm:px-8 sm:py-12">
       <Link
-        href="/"
+        href="/ixl"
         className="mb-8 inline-flex text-sm font-semibold text-brand hover:underline"
       >
-        ← StudyZone
+        ← English path
       </Link>
       <p className="text-xs font-semibold tracking-[0.16em] text-muted uppercase">
         {eyebrow}

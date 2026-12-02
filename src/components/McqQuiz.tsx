@@ -179,10 +179,33 @@ export function McqQuiz({
                   isCorrect ? "bg-ok-soft text-ok" : "bg-bad-soft text-bad"
                 }`}
               >
-                <p className="font-semibold">
-                  {isCorrect ? "Correct!" : `Not quite — answer is ${q.correctId}.`}
+                <p className={`font-semibold ${isCorrect ? "text-ok" : "text-bad"}`}>
+                  {isCorrect ? "Correct!" : `Not quite — the correct answer is ${q.correctId}.`}
                 </p>
-                <p className="mt-1 opacity-90">{q.explanation}</p>
+                <p className="mt-2 rounded-xl bg-white/80 px-3 py-2 text-ink">
+                  <span className="text-[10px] font-bold uppercase tracking-wide text-ok">
+                    Correct · {q.correctId}
+                  </span>
+                  <span className="mt-1 block font-semibold">
+                    {q.options.find((o) => o.id === q.correctId)?.text}
+                  </span>
+                </p>
+                {!isCorrect && answered ? (
+                  <p className="mt-2 rounded-xl bg-white/70 px-3 py-2 text-ink">
+                    <span className="text-[10px] font-bold uppercase tracking-wide text-bad">
+                      Your pick · {answered}
+                    </span>
+                    <span className="mt-1 block">
+                      {q.options.find((o) => o.id === answered)?.text}
+                    </span>
+                  </p>
+                ) : null}
+                <p className="mt-2 rounded-xl bg-white/90 px-3 py-2 text-ink/90">
+                  <span className="text-[10px] font-bold uppercase tracking-wide text-brand">
+                    Why this is right
+                  </span>
+                  <span className="mt-1 block">{q.explanation}</span>
+                </p>
               </motion.div>
             )}
           </AnimatePresence>

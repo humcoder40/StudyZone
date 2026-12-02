@@ -4,131 +4,103 @@ import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import { AuthBar } from "@/components/AuthBar";
 
-const modules = [
-  {
-    href: "/ixl",
-    eyebrow: "Skill plan",
-    title: "IXL-style Learn & Practice",
-    blurb: "Unit path + skill levels. Learn first, then practice with SmartScore.",
-    meta: "10 units",
-    tone: "from-[#7c3aed] to-[#0ea5e9]",
-  },
-  {
-    href: "/practice/mcq/set-1",
-    eyebrow: "Objective · 3 sets",
-    title: "MCQ Quizzes",
-    blurb: "Grammar, spelling, synonyms & antonyms — tap an option and learn instantly.",
-    meta: "30 questions",
-    tone: "from-[#0f6b4c] to-[#1a8f66]",
-  },
-  {
-    href: "/practice/short",
-    eyebrow: "Subjective",
-    title: "Short Questions",
-    blurb: "Unit 1 social reforms. Model answers + optional Gemini check.",
-    meta: "6 questions",
-    tone: "from-[#1f5b8a] to-[#2f7ab0]",
-  },
-  {
-    href: "/practice/translation",
-    eyebrow: "Board style",
-    title: "Translation",
-    blurb: "Board style: simple English rewrite OR upload handwritten Urdu photo.",
-    meta: "2 passages",
-    tone: "from-[#b45309] to-[#d97706]",
-  },
-  {
-    href: "/practice/pairs",
-    eyebrow: "Vocabulary",
-    title: "Pair of Words",
-    blurb: "Use confusing pairs in your own sentences — then compare.",
-    meta: "5 pairs",
-    tone: "from-[#0f4c5c] to-[#1a6b7a]",
-  },
-];
-
 export default function HomePage() {
   const reduce = useReducedMotion();
 
   return (
-    <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-5 py-10 sm:px-8 sm:py-14">
-      <div className="mb-6 flex justify-end">
-        <AuthBar />
-      </div>
-
-      <motion.header
-        initial={reduce ? false : { opacity: 0, y: 18 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-        className="mb-12 max-w-3xl"
+    <main className="relative flex min-h-[100dvh] flex-1 flex-col overflow-hidden">
+      {/* Atmosphere — not flat */}
+      <div
+        className="pointer-events-none absolute inset-0"
+        aria-hidden
+        style={{
+          background:
+            "radial-gradient(900px 500px at 15% 10%, rgba(15,107,76,0.22), transparent 60%), radial-gradient(700px 420px at 90% 20%, rgba(232,160,23,0.18), transparent 55%), linear-gradient(165deg, #f7fbf8 0%, #e8f3ec 45%, #dff0e6 100%)",
+        }}
+      />
+      <svg
+        className="pointer-events-none absolute -right-8 top-24 h-[420px] w-[420px] opacity-40 sm:right-8"
+        viewBox="0 0 400 400"
+        aria-hidden
       >
-        <p className="mb-3 text-sm font-semibold tracking-[0.18em] text-brand uppercase">
-          StudyZone
-        </p>
-        <h1
-          className="text-4xl leading-[1.05] text-ink sm:text-6xl"
-          style={{ fontFamily: "var(--font-fraunces), serif" }}
-        >
-          Class 10 English
-          <span className="block text-brand">practice that teaches back.</span>
-        </h1>
-        <p className="mt-5 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
-          Board-style exercises for{" "}
-          <strong className="font-semibold text-ink">
-            Unit 1 — Social Reforms
-          </strong>
-          . Click, learn why, and check written answers with AI when you want.
-        </p>
-      </motion.header>
+        <circle cx="200" cy="200" r="160" fill="none" stroke="#0f6b4c" strokeWidth="1.5" opacity="0.25" />
+        <circle cx="200" cy="200" r="110" fill="none" stroke="#e8a017" strokeWidth="1.5" opacity="0.35" />
+        <path
+          d="M200 40 L230 160 L360 160 L250 230 L290 350 L200 280 L110 350 L150 230 L40 160 L170 160 Z"
+          fill="#0f6b4c"
+          opacity="0.08"
+        />
+      </svg>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        {modules.map((mod, i) => (
+      <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col px-5 py-8 sm:px-8 sm:py-10">
+        <div className="mb-8 flex justify-end">
+          <AuthBar />
+        </div>
+
+        <div className="flex flex-1 flex-col justify-center pb-16 pt-4 sm:pb-24">
           <motion.div
-            key={mod.href}
-            initial={reduce ? false : { opacity: 0, y: 22 }}
+            initial={reduce ? false : { opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.08 * i, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+            className="max-w-2xl"
           >
-            <Link
-              href={mod.href}
-              className="group relative block overflow-hidden rounded-3xl border border-line bg-card p-6 shadow-[var(--shadow)] backdrop-blur-md transition-transform duration-300 hover:-translate-y-1"
+            <p
+              className="text-4xl font-semibold tracking-tight text-brand sm:text-6xl"
+              style={{ fontFamily: "var(--font-fraunces), serif" }}
             >
-              <div
-                className={`mb-8 h-1.5 w-16 rounded-full bg-gradient-to-r ${mod.tone}`}
-              />
-              <p className="text-xs font-semibold tracking-wide text-muted uppercase">
-                {mod.eyebrow}
-              </p>
-              <h2
-                className="mt-2 text-2xl text-ink"
-                style={{ fontFamily: "var(--font-fraunces), serif" }}
-              >
-                {mod.title}
-              </h2>
-              <p className="mt-3 text-sm leading-relaxed text-muted">{mod.blurb}</p>
-              <div className="mt-8 flex items-center justify-between">
-                <span className="text-sm font-medium text-brand">{mod.meta}</span>
-                <span className="text-sm font-semibold text-ink transition-transform group-hover:translate-x-1">
-                  Open →
-                </span>
-              </div>
-            </Link>
-          </motion.div>
-        ))}
-      </div>
+              StudyZone
+            </p>
+            <h1
+              className="mt-4 text-2xl leading-snug text-ink sm:text-4xl"
+              style={{ fontFamily: "var(--font-fraunces), serif" }}
+            >
+              Class 10 English that teaches back.
+            </h1>
+            <p className="mt-4 max-w-lg text-base leading-relaxed text-muted sm:text-lg">
+              Learn each chapter with clear diagrams, SmartScore practice, and
+              short answers you can check with AI — all from your PTB textbook.
+            </p>
 
-      <motion.section
-        initial={reduce ? false : { opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 0.45 }}
-        className="mt-10 rounded-3xl border border-line bg-brand-soft/70 px-6 py-5"
-      >
-        <p className="text-sm leading-relaxed text-ink/80">
-          <strong>Tip:</strong> MCQs give instant feedback. For short answers,
-          translation, and pairs — use <em>Show model answer</em> anytime, or{" "}
-          <em>Check with AI</em> for Gemini feedback against the chapter.
-        </p>
-      </motion.section>
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <motion.div
+                whileHover={reduce ? undefined : { y: -2 }}
+                whileTap={reduce ? undefined : { scale: 0.98 }}
+              >
+                <Link
+                  href="/ixl"
+                  className="inline-flex items-center rounded-2xl bg-brand px-7 py-3.5 text-sm font-semibold text-white shadow-[var(--shadow)]"
+                >
+                  Open English path →
+                </Link>
+              </motion.div>
+              <p className="text-sm text-muted">10 units · book exercises</p>
+            </div>
+          </motion.div>
+
+          <motion.div
+            initial={reduce ? false : { opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.2, duration: 0.5 }}
+            className="mt-14 grid max-w-3xl gap-3 sm:grid-cols-3"
+          >
+            {[
+              { k: "Learn", v: "Scene + diagram before you drill" },
+              { k: "Practice", v: "MCQs with SmartScore to 80" },
+              { k: "Write", v: "Short answers · model · feedback" },
+            ].map((item) => (
+              <div
+                key={item.k}
+                className="rounded-2xl border border-line/80 bg-white/70 px-4 py-3 backdrop-blur-sm"
+              >
+                <p className="text-xs font-semibold uppercase tracking-wide text-brand">
+                  {item.k}
+                </p>
+                <p className="mt-1 text-sm leading-snug text-ink/85">{item.v}</p>
+              </div>
+            ))}
+          </motion.div>
+        </div>
+      </div>
     </main>
   );
 }

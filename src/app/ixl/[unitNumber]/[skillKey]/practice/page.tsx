@@ -4,13 +4,10 @@ import { notFound } from "next/navigation";
 import { PracticeShell } from "@/components/PracticeShell";
 import { SkillPractice } from "@/components/SkillPractice";
 import { AiAnswerPanel } from "@/components/AiAnswerPanel";
-import { EnToUrduPanel } from "@/components/EnToUrduPanel";
 import { auth } from "@/lib/auth";
 import {
   buildMcqSetFromQuestions,
-  buildPairsFromQuestions,
   buildShortQuestionsFromQuestions,
-  buildTranslationItemsFromQuestions,
   getIxlSkillSmartScore,
   getIxlUnitByNumber,
   getQuestionsForIxlSkill,
@@ -36,14 +33,13 @@ export default async function IxlSkillPracticePage({
   if (!skill) notFound();
 
   const questions = await getQuestionsForIxlSkill({ unitId: unit.id, skill });
-  const hasPractice = questions.length > 0;
   const learnHref = `/ixl/${unit.number}/${skill.key}`;
 
-  if (!hasPractice) {
+  if (questions.length === 0) {
     return (
       <PracticeShell eyebrow={`Unit ${unit.number}`} title={skill.title}>
         <p className="mb-4 text-sm leading-relaxed text-muted">
-          No practice items exist for this skill yet.
+          No book exercises are loaded for this skill yet.
         </p>
         <Link
           href={learnHref}
@@ -70,8 +66,9 @@ export default async function IxlSkillPracticePage({
     return (
       <PracticeShell eyebrow={`Unit ${unit.number}`} title={skill.title}>
         <p className="mb-4 text-sm leading-relaxed text-muted">
-          IXL-style session: answer one question at a time. Reach SmartScore{" "}
-          <strong>{SMART_SCORE_TARGET}</strong> to clear this skill.
+          Answer carefully — aim for a SmartScore of{" "}
+          <strong>{SMART_SCORE_TARGET}</strong>. Wrong answers still teach you
+          with a short explanation.
         </p>
         <SkillPractice
           set={set}
@@ -86,84 +83,31 @@ export default async function IxlSkillPracticePage({
     );
   }
 
-  if (skill.kind === "short_answer") {
-    const shortQuestions = buildShortQuestionsFromQuestions({ questions });
-    return (
-      <PracticeShell eyebrow={`Unit ${unit.number}`} title={skill.title}>
-        <p className="mb-4 text-sm leading-relaxed text-muted">
-          Open answers still use model / AI check. MCQ skills use the full
-          SmartScore loop.
-        </p>
-        <div className="grid gap-5">
-          {shortQuestions.map((q) => (
-            <AiAnswerPanel
-              key={q.id}
-              kind="short"
-              questionId={q.id}
-              prompt={q.prompt}
-              modelAnswer={q.modelAnswer}
-              chapterHint={q.chapterHint}
-            />
-          ))}
-        </div>
-      </PracticeShell>
-    );
-  }
-
-  if (skill.kind === "translation") {
-    const items = buildTranslationItemsFromQuestions({ questions });
-    const enUr = items.filter((t) => t.direction === "en-ur");
-    const urEn = items.filter((t) => t.direction === "ur-en");
-
-    return (
-      <PracticeShell eyebrow={`Unit ${unit.number}`} title={skill.title}>
-        <p className="mb-4 text-sm leading-relaxed text-muted">
-          Open answers still use model / AI check. MCQ skills use the full
-          SmartScore loop.
-        </p>
-        <div className="grid gap-5">
-          {enUr.map((t) => (
-            <EnToUrduPanel key={t.id} item={t} />
-          ))}
-          {urEn.map((t) => (
-            <AiAnswerPanel
-              key={t.id}
-              kind="translation"
-              questionId={t.id}
-              prompt={`${t.title} — write your English translation`}
-              modelAnswer={t.modelAnswer}
-              sourceText={t.source}
-              urduSource
-            />
-          ))}
-        </div>
-      </PracticeShell>
-    );
-  }
-
-  if (skill.kind === "pair_of_words") {
-    const pairs = buildPairsFromQuestions({ questions });
-    return (
-      <PracticeShell eyebrow={`Unit ${unit.number}`} title={skill.title}>
-        <p className="mb-4 text-sm leading-relaxed text-muted">
-          Open answers still use model / AI check. MCQ skills use the full
-          SmartScore loop.
-        </p>
-        <div className="grid gap-5">
-          {pairs.map((p) => (
-            <AiAnswerPanel
-              key={p.id}
-              kind="pairs"
-              questionId={p.id}
-              prompt={`Use “${p.word1}” and “${p.word2}” in your own sentences.`}
-              modelAnswer={`${p.word1}: ${p.modelSentences[0]}\n${p.word2}: ${p.modelSentences[1]}`}
-              chapterHint={p.tip}
-            />
-          ))}
-        </div>
-      </PracticeShell>
-    );
-  }
-
-  return null;
+  const shorts = buildShortQuestionsFromQuestions({ questions });
+  return (
+    <PracticeShell eyebrow={`Unit ${unit.number}`} title={skill.title}>
+      <p className="mb-4 text-sm leading-relaxed text-muted">
+        These prompts come from your textbook. Type your answer, open the
+        model key, or get feedback on your writing.
+      </p>
+      <div className="grid gap-5">
+        {shorts.map((q) => (
+          <AiAnswerPanel
+            key={q.id}
+            kind="short"
+            questionId={q.id}
+            prompt={q.prompt}
+            modelAnswer={q.modelAnswer}
+            chapterHint={q.chapterHint}
+          />
+        ))}
+      </div>
+      <Link
+        href={learnHref}
+        className="mt-6 inline-block text-sm font-semibold text-brand hover:underline"
+      >
+        ← Back to Learn
+      </Link>
+    </PracticeShell>
+  );
 }

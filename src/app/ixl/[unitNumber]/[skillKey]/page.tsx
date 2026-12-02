@@ -6,10 +6,10 @@ import {
   getIxlUnitByNumber,
   getIxlSkillSmartScore,
   getSkillPracticeCount,
-  getUnitContentSnippet,
   parseIxlSkillKey,
 } from "@/lib/ixl";
-import { SMART_SCORE_TARGET, smartScoreLabel } from "@/lib/smartScore";
+import { smartScoreLabel } from "@/lib/smartScore";
+import { getSkillLesson } from "@/lessons/registry";
 
 export const dynamic = "force-dynamic";
 
@@ -31,9 +31,8 @@ export default async function IxlSkillLearnPage({
   const session = await auth.api.getSession({ headers: await headers() });
   const userId = session?.user?.id as string | undefined;
 
-  const hasPractice = (await getSkillPracticeCount({ unitId: unit.id, skill })) > 0;
-
-  const snippet = await getUnitContentSnippet(unit.id);
+  const hasPractice =
+    (await getSkillPracticeCount({ unitId: unit.id, skill })) > 0;
 
   const progress = userId
     ? await getIxlSkillSmartScore({
@@ -44,83 +43,49 @@ export default async function IxlSkillLearnPage({
     : null;
 
   const level = progress?.level ?? 1;
-  const scoreText = progress ? `${progress.smartScore}/100` : "—";
+  const smartScore = progress?.smartScore ?? 0;
   const statusText = progress ? smartScoreLabel(progress.smartScore) : null;
+  const practiceHref = `/ixl/${unit.number}/${skill.key}/practice`;
+  const learnBackHref = `/ixl/${unit.number}`;
+
+  const custom = getSkillLesson(unit.number, skill.key);
+  if (!custom) notFound();
 
   return (
     <main className="mx-auto w-full max-w-3xl px-5 py-10 sm:px-8 sm:py-14">
       <Link
-        href={`/ixl/${unit.number}`}
+        href={learnBackHref}
         className="text-sm font-semibold text-brand hover:underline"
       >
         ← Back to Unit {unit.number}
       </Link>
 
+      <p className="mt-5 text-xs font-semibold uppercase tracking-[0.16em] text-brand">
+        Learn · {skill.bookLabel}
+      </p>
       <h1
-        className="mt-4 text-4xl font-semibold text-ink sm:text-5xl"
+        className="mt-2 text-3xl font-semibold text-ink sm:text-5xl"
         style={{ fontFamily: "var(--font-fraunces), serif" }}
       >
         {skill.title}
       </h1>
-      <p className="mt-2 text-muted">{skill.subtitle}</p>
-
-      <div className="mt-6 rounded-3xl border border-line bg-card p-5 shadow-[var(--shadow)] backdrop-blur-md">
-        <p className="text-xs font-semibold uppercase tracking-wide text-muted">
-          Your level
-        </p>
-        <p className="mt-1 text-2xl font-bold text-ink">Level {level}</p>
-        <p className="mt-1 text-sm text-muted">
-          SmartScore {scoreText} · goal {SMART_SCORE_TARGET}
-        </p>
-        {statusText ? (
-          <p className="mt-1 text-sm font-medium text-ink">{statusText}</p>
-        ) : null}
-        {!userId ? (
-          <p className="mt-2 text-sm font-medium text-ink">
-            Log in to save SmartScore across sessions.
-          </p>
-        ) : null}
-      </div>
-
-      <div className="mt-6 grid gap-4 md:grid-cols-2">
-        <section className="rounded-3xl border border-line bg-card p-5">
-          <h2 className="text-lg font-bold text-ink">{skill.teachHeading}</h2>
-          <ul className="mt-3 space-y-2 text-sm leading-relaxed text-ink/90">
-            {skill.teachBullets.map((b) => (
-              <li key={b} className="flex gap-2">
-                <span className="mt-0.5 h-1.5 w-1.5 rounded-full bg-brand" />
-                <span>{b}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section className="rounded-3xl border border-line bg-card p-5">
-          <p className="text-xs font-semibold uppercase tracking-wide text-muted">
-            From the unit text
-          </p>
-          <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-ink/90">
-            {snippet || "No content snippet available yet for this unit."}
-          </p>
-        </section>
-      </div>
+      <p className="mt-2 text-sm text-muted">
+        Unit {unit.number} · {unit.title}
+      </p>
 
       <div className="mt-8">
-        {hasPractice ? (
-          <Link
-            href={`/ixl/${unit.number}/${skill.key}/practice`}
-            className="inline-flex w-full items-center justify-center rounded-3xl bg-brand px-6 py-4 text-sm font-semibold text-white shadow-[var(--shadow)]"
-          >
-            Start Practice →
-          </Link>
-        ) : (
-          <p className="rounded-3xl border border-line bg-card p-5 text-sm leading-relaxed text-muted">
-            Practice for this skill will appear once question items are added
-            for this unit.
-          </p>
-        )}
+        <custom.Lesson
+          unitNumber={unit.number}
+          unitTitle={unit.title}
+          practiceHref={practiceHref}
+          learnBackHref={learnBackHref}
+          smartScore={smartScore}
+          level={level}
+          statusText={statusText}
+          loggedIn={Boolean(userId)}
+          hasPractice={hasPractice}
+        />
       </div>
     </main>
   );
 }
-

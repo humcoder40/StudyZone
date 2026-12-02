@@ -6,7 +6,6 @@ import { auth } from "@/lib/auth";
 import {
   getIxlUnitsForBook,
   getPracticeSkillKeysForUnit,
-  ixlSkills,
 } from "@/lib/ixl";
 import { prisma } from "@/lib/db";
 import { SMART_SCORE_TARGET } from "@/lib/smartScore";
@@ -40,7 +39,12 @@ export default async function IxlBookHomePage() {
   const progressRows = userId
     ? await prisma.skillProgress.findMany({
         where: { userId, unitId: { in: data.units.map((u) => u.id) } },
-        select: { unitId: true, skillKey: true, smartScore: true, bestScore: true },
+        select: {
+          unitId: true,
+          skillKey: true,
+          smartScore: true,
+          bestScore: true,
+        },
       })
     : [];
 
@@ -59,7 +63,6 @@ export default async function IxlBookHomePage() {
           ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length)
           : 0;
       const cleared = clearMap.has(u.id);
-      // Also treat as cleared if all practice skills hit target
       const allHit =
         practiceKeys.length > 0 &&
         scores.every((s) => s >= SMART_SCORE_TARGET);
@@ -78,30 +81,42 @@ export default async function IxlBookHomePage() {
   return (
     <main className="mx-auto w-full max-w-3xl px-5 py-10 sm:px-8 sm:py-14">
       <div className="mb-6 flex items-start justify-between gap-4">
-        <Link href="/" className="text-sm font-semibold text-brand hover:underline">
+        <Link
+          href="/"
+          className="text-sm font-semibold text-brand hover:underline"
+        >
           ← StudyZone
         </Link>
         <AuthBar />
       </div>
 
-      <h1
-        className="text-4xl font-semibold text-ink sm:text-5xl"
-        style={{ fontFamily: "var(--font-fraunces), serif" }}
-      >
-        Your English path
-      </h1>
-      <p className="mt-3 max-w-xl text-muted">
-        Climb unit by unit. Learn, practice to SmartScore {SMART_SCORE_TARGET},
-        earn XP and clear the path.
-      </p>
+      <div className="overflow-hidden rounded-[1.75rem] border border-line bg-gradient-to-br from-brand to-[#0a4d38] p-6 text-white shadow-[var(--shadow)] sm:p-8">
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-white/70">
+          StudyZone path
+        </p>
+        <h1
+          className="mt-2 text-3xl font-semibold sm:text-4xl"
+          style={{ fontFamily: "var(--font-fraunces), serif" }}
+        >
+          Your English path
+        </h1>
+        <p className="mt-3 max-w-lg text-sm leading-relaxed text-white/85 sm:text-base">
+          Open a unit, learn the key ideas, then practise until your SmartScore
+          reaches {SMART_SCORE_TARGET}. Every question comes from your textbook.
+        </p>
+        <div className="mt-5 flex flex-wrap gap-2 text-[11px] font-semibold uppercase tracking-wide">
+          <span className="rounded-full bg-white/15 px-3 py-1">
+            {data.units.length} units
+          </span>
+          <span className="rounded-full bg-accent/90 px-3 py-1 text-ink">
+            Book exercises
+          </span>
+        </div>
+      </div>
 
       <div className="mt-10">
         <UnitPath units={pathUnits} bookTitle={data.book.title} />
       </div>
-
-      <p className="mt-6 text-center text-xs text-muted">
-        {ixlSkills.length} skill types · {data.units.length} units
-      </p>
     </main>
   );
 }

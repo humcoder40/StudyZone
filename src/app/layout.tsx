@@ -19,9 +19,9 @@ const nastaliq = Noto_Nastaliq_Urdu({
 });
 
 export const metadata: Metadata = {
-  title: "StudyZone · Class 10 English Practice",
+  title: "StudyZone · Class 10 English",
   description:
-    "Interactive board-style practice for PTB Class 10 English — MCQs, short questions, translation, and pairs.",
+    "StudyZone helps Class 10 students learn PTB English — chapter scenes, diagrams, SmartScore practice, and AI-checked short answers.",
 };
 
 export default function RootLayout({

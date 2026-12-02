@@ -3,7 +3,7 @@ import { headers } from "next/headers";
 import { z } from "zod";
 import { auth } from "@/lib/auth";
 import { recordSkillAnswer, readSkillSmartScore } from "@/lib/skillProgress";
-import { getPracticeSkillKeysForUnit } from "@/lib/ixl";
+import { getMasterySkillKeysForUnit } from "@/lib/ixl";
 
 export const runtime = "nodejs";
 
@@ -65,7 +65,7 @@ export async function POST(req: Request) {
       );
     }
 
-    const skillKeysWithPractice = await getPracticeSkillKeysForUnit(
+    const skillKeysWithPractice = await getMasterySkillKeysForUnit(
       parsed.data.unitId,
     );
 

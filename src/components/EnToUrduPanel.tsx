@@ -259,7 +259,7 @@ export function EnToUrduPanel({ item }: { item: TranslationItem }) {
           disabled={loading}
           className="rounded-2xl bg-brand px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
         >
-          {loading ? "Checking…" : "Check with AI"}
+          {loading ? "Checking…" : "Get feedback"}
         </button>
       </div>
 

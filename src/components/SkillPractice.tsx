@@ -1,9 +1,9 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import type { McqSet } from "@/data/exercises";
+import type { McqOption, McqQuestion, McqSet } from "@/data/exercises";
 import { saveAttemptAnswer } from "@/lib/saveAttempt";
 import { useSession } from "@/lib/auth-client";
 import {
@@ -14,19 +14,46 @@ import {
 } from "@/lib/smartScore";
 
 const sectionLabel: Record<string, string> = {
-  verb: "Correct form of verb",
-  spelling: "Correct spelling",
-  vocab: "Synonym / Antonym / Meaning",
-  grammar: "Grammar",
+  vocab: "Reading",
+  spelling: "Glossary",
+  grammar: "Language",
+  figures: "Figures of speech",
+  ough: "–ough words",
+  hyphens: "Hyphens",
+  verb: "Verb forms",
 };
 
-function shuffleIds(ids: string[]) {
-  const arr = [...ids];
+const OPTION_IDS: McqOption["id"][] = ["A", "B", "C", "D"];
+
+function shuffleArray<T>(items: T[]): T[] {
+  const arr = [...items];
   for (let i = arr.length - 1; i > 0; i -= 1) {
     const j = Math.floor(Math.random() * (i + 1));
-    [arr[i], arr[j]] = [arr[j], arr[i]];
+    [arr[i], arr[j]] = [arr[j]!, arr[i]!];
   }
   return arr;
+}
+
+/** Fresh A–D order each session; correct answer follows the text. */
+function shuffleQuestionOptions(q: McqQuestion): McqQuestion {
+  const correctText =
+    q.options.find((o) => o.id === q.correctId)?.text ?? q.options[0]?.text;
+  const texts = shuffleArray(q.options.map((o) => o.text));
+  const options: McqOption[] = texts.map((text, i) => ({
+    id: OPTION_IDS[i]!,
+    text,
+  }));
+  const correctId =
+    options.find((o) => o.text === correctText)?.id ?? options[0]!.id;
+  return { ...q, options, correctId };
+}
+
+function buildSessionDeck(questions: McqQuestion[]) {
+  const deck = questions.map(shuffleQuestionOptions);
+  return {
+    deck,
+    queue: shuffleArray(deck.map((q) => q.id)),
+  };
 }
 
 export function SkillPractice({
@@ -48,14 +75,10 @@ export function SkillPractice({
 }) {
   const reduce = useReducedMotion();
   const { data: session } = useSession();
-  const byId = useMemo(
-    () => Object.fromEntries(set.questions.map((q) => [q.id, q])),
-    [set.questions],
-  );
 
-  const [queue, setQueue] = useState(() =>
-    shuffleIds(set.questions.map((q) => q.id)),
-  );
+  // SSR uses bank order; client remaps options + question order after mount.
+  const [deck, setDeck] = useState(() => set.questions);
+  const [queue, setQueue] = useState(() => set.questions.map((q) => q.id));
   const [cursor, setCursor] = useState(0);
   const [smartScore, setSmartScore] = useState(initialSmartScore);
   const [lastDelta, setLastDelta] = useState<number | null>(null);
@@ -66,11 +89,36 @@ export function SkillPractice({
   const [xpNote, setXpNote] = useState<string | null>(null);
   const [done, setDone] = useState(initialSmartScore >= SMART_SCORE_TARGET);
   const attemptIdRef = useRef<string | null>(null);
+  const shuffledRef = useRef(false);
+
+  const byId = useMemo(
+    () => Object.fromEntries(deck.map((q) => [q.id, q])),
+    [deck],
+  );
+
+  useEffect(() => {
+    if (shuffledRef.current) return;
+    shuffledRef.current = true;
+    const next = buildSessionDeck(set.questions);
+    setDeck(next.deck);
+    setQueue(next.queue);
+    setCursor(0);
+    setPicked(null);
+  }, [set.questions]);
 
   const qId = queue[cursor % Math.max(queue.length, 1)];
   const q = byId[qId];
   const isCorrect = picked != null && picked === q?.correctId;
   const level = smartScoreLevel(smartScore);
+
+  function reshuffleSession() {
+    const next = buildSessionDeck(set.questions);
+    setDeck(next.deck);
+    setQueue(next.queue);
+    setCursor(0);
+    setPicked(null);
+    setLastDelta(null);
+  }
 
   async function choose(optionId: string) {
     if (!q || picked || done) return;
@@ -145,10 +193,9 @@ export function SkillPractice({
     setPicked(null);
     setLastDelta(null);
 
-    // Recycle / reshuffle when near end so session can reach target
+    // Recycle with fresh option order when the deck ends
     if (cursor + 1 >= queue.length) {
-      setQueue(shuffleIds(set.questions.map((q) => q.id)));
-      setCursor(0);
+      reshuffleSession();
     } else {
       setCursor((c) => c + 1);
     }
@@ -225,8 +272,7 @@ export function SkillPractice({
               type="button"
               onClick={() => {
                 setDone(false);
-                setPicked(null);
-                nextQuestion();
+                reshuffleSession();
               }}
               className="rounded-2xl bg-brand px-4 py-2.5 text-sm font-semibold text-white"
             >
@@ -281,11 +327,11 @@ export function SkillPractice({
                       type="button"
                       onClick={() => choose(opt.id)}
                       disabled={Boolean(picked)}
-                      className={`flex w-full items-start gap-3 rounded-2xl border px-4 py-3.5 text-left transition ${styles} ${
+                      className={`flex min-h-[4.75rem] w-full items-center gap-3 rounded-2xl border px-4 py-3.5 text-left transition ${styles} ${
                         picked ? "cursor-default" : "cursor-pointer"
                       }`}
                     >
-                      <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-bg-deep text-sm font-bold">
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-bg-deep text-sm font-bold">
                         {opt.id}
                       </span>
                       <span className="text-[15px] leading-relaxed text-ink">
@@ -301,16 +347,77 @@ export function SkillPractice({
                   <motion.div
                     initial={reduce ? false : { opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className={`mt-5 rounded-2xl px-4 py-3 text-sm leading-relaxed ${
-                      isCorrect ? "bg-ok-soft text-ok" : "bg-bad-soft text-bad"
+                    className={`mt-5 overflow-hidden rounded-2xl text-sm leading-relaxed ${
+                      isCorrect
+                        ? "border border-ok/25 bg-ok-soft text-ink"
+                        : "border border-bad/25 bg-bad-soft/80 text-ink"
                     }`}
                   >
-                    <p className="font-semibold">
-                      {isCorrect
-                        ? "Correct!"
-                        : `Not quite — answer is ${q.correctId}.`}
-                    </p>
-                    <p className="mt-1 opacity-90">{q.explanation}</p>
+                    <div
+                      className={`flex items-center gap-2 border-b px-4 py-2.5 ${
+                        isCorrect ? "border-ok/15" : "border-bad/15"
+                      }`}
+                    >
+                      <span
+                        className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide ${
+                          isCorrect
+                            ? "bg-ok text-white"
+                            : "bg-bad text-white"
+                        }`}
+                      >
+                        {isCorrect ? "Got it" : "Review"}
+                      </span>
+                      <span className="text-[11px] font-semibold text-muted">
+                        {sectionLabel[q.section] ?? "Concept"}
+                      </span>
+                    </div>
+                    <div className="space-y-3 px-4 py-3.5">
+                      <p
+                        className={`font-semibold ${
+                          isCorrect ? "text-ok" : "text-bad"
+                        }`}
+                      >
+                        {isCorrect
+                          ? "Nice — that’s right."
+                          : `Not quite — the correct answer is ${q.correctId}.`}
+                      </p>
+
+                      <div className="rounded-xl border border-ok/30 bg-white/80 px-3 py-2.5">
+                        <p className="text-[10px] font-bold uppercase tracking-wide text-ok">
+                          Correct · {q.correctId}
+                        </p>
+                        <p className="mt-1 text-[15px] font-semibold text-ink">
+                          {q.options.find((o) => o.id === q.correctId)?.text}
+                        </p>
+                      </div>
+
+                      {!isCorrect && picked ? (
+                        <div className="rounded-xl border border-bad/25 bg-white/70 px-3 py-2.5">
+                          <p className="text-[10px] font-bold uppercase tracking-wide text-bad">
+                            Your pick · {picked}
+                          </p>
+                          <p className="mt-1 text-[15px] text-ink/85">
+                            {q.options.find((o) => o.id === picked)?.text}
+                          </p>
+                        </div>
+                      ) : null}
+
+                      <div className="rounded-xl bg-white/90 px-3 py-3">
+                        <p className="text-[10px] font-bold uppercase tracking-wide text-brand">
+                          Why this is right
+                        </p>
+                        <p className="mt-1.5 text-[15px] leading-relaxed text-ink/90">
+                          {q.explanation}
+                        </p>
+                      </div>
+
+                      <Link
+                        href={learnHref}
+                        className="inline-flex text-xs font-semibold text-brand hover:underline"
+                      >
+                        Review this idea on Learn →
+                      </Link>
+                    </div>
                   </motion.div>
                 ) : null}
               </AnimatePresence>
