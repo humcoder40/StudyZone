@@ -28,11 +28,15 @@ export async function getOrCreateSkillProgress(args: {
   unitId: string;
   skillKey: string;
 }) {
-  const existing = await getSkillProgressRow(args);
-  if (existing) return existing;
-
-  return prisma.skillProgress.create({
-    data: {
+  return prisma.skillProgress.upsert({
+    where: {
+      userId_unitId_skillKey: {
+        userId: args.userId,
+        unitId: args.unitId,
+        skillKey: args.skillKey,
+      },
+    },
+    create: {
       userId: args.userId,
       unitId: args.unitId,
       skillKey: args.skillKey,
@@ -41,6 +45,7 @@ export async function getOrCreateSkillProgress(args: {
       correctCount: 0,
       bestScore: 0,
     },
+    update: {},
   });
 }
 

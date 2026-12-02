@@ -6,7 +6,7 @@ import { motion, useReducedMotion } from "framer-motion";
 export type SortItem = { id: string; label: string; bucket: string };
 export type SortBucket = { id: string; label: string; color?: string };
 
-/** Tap chip → tap bucket (mobile-friendly IXL/Khan style sort). */
+/** Tap chip → tap bucket (mobile-friendly sort). */
 export function TapSort({
   items,
   buckets,

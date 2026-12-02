@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
-import type { IxlSkillKey } from "@/lib/ixl";
+import type { SkillKey } from "@/lib/path";
 
-export type LessonKey = `${number}:${IxlSkillKey}`;
+export type LessonKey = `${number}:${SkillKey}`;
 
 export type SkillLessonProps = {
   unitNumber: number;

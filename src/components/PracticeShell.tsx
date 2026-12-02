@@ -1,22 +1,28 @@
 import Link from "next/link";
+import { AuthBar } from "@/components/AuthBar";
 
 export function PracticeShell({
   eyebrow,
   title,
   children,
+  initialUser = null,
 }: {
   eyebrow: string;
   title: string;
   children: React.ReactNode;
+  initialUser?: { name?: string | null; email?: string | null } | null;
 }) {
   return (
     <main className="mx-auto w-full max-w-3xl flex-1 px-5 py-8 sm:px-8 sm:py-12">
-      <Link
-        href="/ixl"
-        className="mb-8 inline-flex text-sm font-semibold text-brand hover:underline"
-      >
-        ← English path
-      </Link>
+      <div className="mb-8 flex items-start justify-between gap-4">
+        <Link
+          href="/path"
+          className="inline-flex text-sm font-semibold text-brand hover:underline"
+        >
+          ← English path
+        </Link>
+        <AuthBar initialUser={initialUser} />
+      </div>
       <p className="text-xs font-semibold tracking-[0.16em] text-muted uppercase">
         {eyebrow}
       </p>

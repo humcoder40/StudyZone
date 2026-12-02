@@ -3,17 +3,17 @@ import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { auth } from "@/lib/auth";
 import {
-  getIxlUnitByNumber,
-  getIxlSkillSmartScore,
+  getUnitByNumber,
+  getSkillSmartScore,
   getSkillPracticeCount,
-  parseIxlSkillKey,
-} from "@/lib/ixl";
+  parseSkillKey,
+} from "@/lib/path";
 import { smartScoreLabel } from "@/lib/smartScore";
 import { getSkillLesson } from "@/lessons/registry";
 
 export const dynamic = "force-dynamic";
 
-export default async function IxlSkillLearnPage({
+export default async function SkillLearnPage({
   params,
 }: {
   params: Promise<{ unitNumber: string; skillKey: string }>;
@@ -22,10 +22,10 @@ export default async function IxlSkillLearnPage({
   const unitNo = Number(unitNumber);
   if (!Number.isFinite(unitNo)) notFound();
 
-  const unit = await getIxlUnitByNumber(unitNo);
+  const unit = await getUnitByNumber(unitNo);
   if (!unit) notFound();
 
-  const skill = parseIxlSkillKey(skillKey);
+  const skill = parseSkillKey(skillKey);
   if (!skill) notFound();
 
   const session = await auth.api.getSession({ headers: await headers() });
@@ -35,7 +35,7 @@ export default async function IxlSkillLearnPage({
     (await getSkillPracticeCount({ unitId: unit.id, skill })) > 0;
 
   const progress = userId
-    ? await getIxlSkillSmartScore({
+    ? await getSkillSmartScore({
         userId,
         unitId: unit.id,
         skill,
@@ -45,8 +45,8 @@ export default async function IxlSkillLearnPage({
   const level = progress?.level ?? 1;
   const smartScore = progress?.smartScore ?? 0;
   const statusText = progress ? smartScoreLabel(progress.smartScore) : null;
-  const practiceHref = `/ixl/${unit.number}/${skill.key}/practice`;
-  const learnBackHref = `/ixl/${unit.number}`;
+  const practiceHref = `/path/${unit.number}/${skill.key}/practice`;
+  const learnBackHref = `/path/${unit.number}`;
 
   const custom = getSkillLesson(unit.number, skill.key);
   if (!custom) notFound();

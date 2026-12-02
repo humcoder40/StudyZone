@@ -8,15 +8,15 @@ import { UnitSummaryCard } from "@/components/UnitSummaryCard";
 import { auth } from "@/lib/auth";
 import { getUnitExerciseDefs } from "@/lib/bookExercises";
 import {
-  getIxlSkillSmartScore,
-  getIxlUnitByNumber,
+  getSkillSmartScore,
+  getUnitByNumber,
   getSkillPracticeCount,
-} from "@/lib/ixl";
+} from "@/lib/path";
 import { getUnitSummary } from "@/lib/unitSummaries";
 
 export const dynamic = "force-dynamic";
 
-export default async function IxlUnitSkillsPage({
+export default async function UnitSkillsPage({
   params,
 }: {
   params: Promise<{ unitNumber: string }>;
@@ -26,7 +26,7 @@ export default async function IxlUnitSkillsPage({
 
   if (!Number.isFinite(unitNo) || unitNo <= 0) notFound();
 
-  const unit = await getIxlUnitByNumber(unitNo);
+  const unit = await getUnitByNumber(unitNo);
   if (!unit) notFound();
 
   const chapterSummary = getUnitSummary(unit.number);
@@ -42,7 +42,7 @@ export default async function IxlUnitSkillsPage({
   const smartScores = userId
     ? await Promise.all(
         defs.map((skill) =>
-          getIxlSkillSmartScore({
+          getSkillSmartScore({
             userId,
             unitId: unit.id,
             skill,
@@ -68,12 +68,18 @@ export default async function IxlUnitSkillsPage({
     <main className="mx-auto w-full max-w-3xl px-5 py-10 sm:px-8 sm:py-14">
       <div className="mb-4 flex items-start justify-between gap-4">
         <Link
-          href="/ixl"
+          href="/path"
           className="text-sm font-semibold text-brand hover:underline"
         >
           ← Back to path
         </Link>
-        <AuthBar />
+        <AuthBar
+          initialUser={
+            session?.user
+              ? { name: session.user.name, email: session.user.email }
+              : null
+          }
+        />
       </div>
 
       <p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand">

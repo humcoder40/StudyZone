@@ -74,7 +74,8 @@ export function SkillPractice({
   learnHref: string;
 }) {
   const reduce = useReducedMotion();
-  const { data: session } = useSession();
+  const { data: session, isPending: sessionPending } = useSession();
+  const loginHref = `/login?next=${encodeURIComponent(`/path/${unitNumber}/${skillKey}/practice`)}`;
 
   // SSR uses bank order; client remaps options + question order after mount.
   const [deck, setDeck] = useState(() => set.questions);
@@ -90,6 +91,7 @@ export function SkillPractice({
   const [done, setDone] = useState(initialSmartScore >= SMART_SCORE_TARGET);
   const attemptIdRef = useRef<string | null>(null);
   const shuffledRef = useRef(false);
+  const syncedRef = useRef(false);
 
   const byId = useMemo(
     () => Object.fromEntries(deck.map((q) => [q.id, q])),
@@ -105,6 +107,29 @@ export function SkillPractice({
     setCursor(0);
     setPicked(null);
   }, [set.questions]);
+
+  // When session appears (or on mount while logged in), pull DB SmartScore.
+  useEffect(() => {
+    if (sessionPending || !session?.user) return;
+    if (syncedRef.current && initialSmartScore > 0) return;
+    syncedRef.current = true;
+    let cancelled = false;
+    const qs = new URLSearchParams({ unitId, skillKey });
+    fetch(`/api/skills/progress?${qs}`)
+      .then(async (res) => {
+        if (!res.ok) return null;
+        return res.json();
+      })
+      .then((data) => {
+        if (cancelled || !data || typeof data.smartScore !== "number") return;
+        setSmartScore((prev) => Math.max(prev, data.smartScore));
+        if (data.smartScore >= SMART_SCORE_TARGET) setDone(true);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [sessionPending, session?.user, unitId, skillKey, initialSmartScore]);
 
   const qId = queue[cursor % Math.max(queue.length, 1)];
   const q = byId[qId];
@@ -131,56 +156,51 @@ export function SkillPractice({
     setAnswered((n) => n + 1);
     if (correct) setCorrectCount((n) => n + 1);
 
-    if (session?.user) {
-      const saved = await saveAttemptAnswer({
-        questionId: q.id,
-        attemptId: attemptIdRef.current,
-        response: { selectedId: optionId },
-        isCorrect: correct,
-        score: correct ? 1 : 0,
-        maxScore: 1,
-        feedback: q.explanation,
-      });
-      if (saved) attemptIdRef.current = saved.attemptId;
+    // Always try cookie-backed save — don't wait on useSession (was dropping answers).
+    const saved = await saveAttemptAnswer({
+      questionId: q.id,
+      attemptId: attemptIdRef.current,
+      response: { selectedId: optionId },
+      isCorrect: correct,
+      score: correct ? 1 : 0,
+      maxScore: 1,
+      feedback: q.explanation,
+    });
+    if (saved) attemptIdRef.current = saved.attemptId;
 
-      try {
-        const res = await fetch("/api/skills/progress", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ unitId, skillKey, correct }),
-        });
-        if (res.ok) {
-          const data = await res.json();
-          if (typeof data.smartScore === "number") {
-            setSmartScore(data.smartScore);
-            setLastDelta(
-              typeof data.delta === "number" ? data.delta : delta,
-            );
-          }
-          const xpGain = data.xp?.xpGain as number | undefined;
-          const newBadges = (data.xp?.newBadges ?? []) as {
-            title: string;
-          }[];
-          if (xpGain && xpGain > 0) {
-            setXpNote(
-              `+${xpGain} XP` +
-                (data.unitClearedNow ? " · Unit cleared!" : "") +
-                (newBadges[0] ? ` · Badge: ${newBadges[0].title}` : ""),
-            );
-          } else {
-            setXpNote(null);
-          }
-          setSaveNote("Progress saved.");
-        } else if (res.status === 401) {
-          setSaveNote("Log in to save SmartScore.");
-        } else {
-          setSaveNote("Could not save SmartScore.");
+    try {
+      const res = await fetch("/api/skills/progress", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ unitId, skillKey, correct }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (typeof data.smartScore === "number") {
+          setSmartScore(data.smartScore);
+          setLastDelta(typeof data.delta === "number" ? data.delta : delta);
         }
-      } catch {
+        const xpGain = data.xp?.xpGain as number | undefined;
+        const newBadges = (data.xp?.newBadges ?? []) as { title: string }[];
+        if (xpGain && xpGain > 0) {
+          setXpNote(
+            `+${xpGain} XP` +
+              (data.unitClearedNow ? " · Unit cleared!" : "") +
+              (newBadges[0] ? ` · Badge: ${newBadges[0].title}` : ""),
+          );
+        } else {
+          setXpNote(null);
+        }
+        setSaveNote("Progress saved.");
+      } else if (res.status === 401) {
+        if (!sessionPending) {
+          setSaveNote("Log in to save SmartScore.");
+        }
+      } else {
         setSaveNote("Could not save SmartScore.");
       }
-    } else {
-      setSaveNote("Log in to save SmartScore across sessions.");
+    } catch {
+      setSaveNote("Could not save SmartScore.");
     }
 
     if (next >= SMART_SCORE_TARGET) {
@@ -238,7 +258,18 @@ export function SkillPractice({
               <p className="mt-1 text-[11px] font-bold text-brand">{xpNote}</p>
             ) : null}
             {saveNote ? (
-              <p className="mt-1 text-[11px] font-medium">{saveNote}</p>
+              <p className="mt-1 text-[11px] font-medium">
+                {saveNote.includes("Log in") ? (
+                  <>
+                    <Link href={loginHref} className="font-semibold text-brand underline">
+                      Log in
+                    </Link>{" "}
+                    to save SmartScore.
+                  </>
+                ) : (
+                  saveNote
+                )}
+              </p>
             ) : null}
           </div>
         </div>
@@ -279,7 +310,7 @@ export function SkillPractice({
               Keep practicing
             </button>
             <Link
-              href={`/ixl/${unitNumber}`}
+              href={`/path/${unitNumber}`}
               className="rounded-2xl border border-line bg-white px-4 py-2.5 text-sm font-semibold text-ink"
             >
               Back to unit skills

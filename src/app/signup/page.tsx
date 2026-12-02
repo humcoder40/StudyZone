@@ -1,12 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { FormEvent, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { FormEvent, Suspense, useState } from "react";
 import { signUp } from "@/lib/auth-client";
 
-export default function SignupPage() {
+function safeNext(raw: string | null): string {
+  if (!raw || !raw.startsWith("/") || raw.startsWith("//")) return "/path";
+  return raw;
+}
+
+function SignupForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const next = safeNext(searchParams.get("next"));
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -27,15 +34,12 @@ export default function SignupPage() {
       setError(err.message || "Could not create account");
       return;
     }
-    router.push("/");
+    router.push(next);
     router.refresh();
   }
 
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col px-5 py-12 sm:px-8">
-      <Link href="/" className="mb-8 text-sm font-semibold text-brand hover:underline">
-        ← StudyZone
-      </Link>
+    <>
       <h1
         className="text-3xl text-ink"
         style={{ fontFamily: "var(--font-fraunces), serif" }}
@@ -43,7 +47,7 @@ export default function SignupPage() {
         Create account
       </h1>
       <p className="mt-2 text-sm text-muted">
-        Sign up to save your practice progress (coming next).
+        Sign up to save SmartScore, XP, and unit progress.
       </p>
 
       <form onSubmit={onSubmit} className="mt-8 grid gap-4">
@@ -93,10 +97,26 @@ export default function SignupPage() {
 
       <p className="mt-6 text-sm text-muted">
         Already have an account?{" "}
-        <Link href="/login" className="font-semibold text-brand hover:underline">
+        <Link
+          href={`/login?next=${encodeURIComponent(next)}`}
+          className="font-semibold text-brand hover:underline"
+        >
           Log in
         </Link>
       </p>
+    </>
+  );
+}
+
+export default function SignupPage() {
+  return (
+    <main className="mx-auto flex w-full max-w-md flex-1 flex-col px-5 py-12 sm:px-8">
+      <Link href="/" className="mb-8 text-sm font-semibold text-brand hover:underline">
+        ← StudyZone
+      </Link>
+      <Suspense fallback={<p className="text-sm text-muted">Loading…</p>}>
+        <SignupForm />
+      </Suspense>
     </main>
   );
 }

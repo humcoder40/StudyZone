@@ -281,11 +281,10 @@ export function getUnitExerciseDefs(unitNumber: number): ExerciseDef[] {
     .filter((d): d is ExerciseDef => Boolean(d));
 }
 
-/** Backward-compatible alias used across the app. */
-export type IxlSkillKey = string;
-export type IxlSkillDef = ExerciseDef;
-export const ixlSkills: ExerciseDef[] = Object.values(EXERCISE_DEFS);
+export type SkillKey = string;
+export type SkillDef = ExerciseDef;
+export const skillCatalog: ExerciseDef[] = Object.values(EXERCISE_DEFS);
 
-export function parseIxlSkillKey(skillKey: string): ExerciseDef | null {
+export function parseSkillKey(skillKey: string): ExerciseDef | null {
   return getExerciseDef(skillKey);
 }

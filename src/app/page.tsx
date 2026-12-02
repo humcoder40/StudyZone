@@ -67,7 +67,7 @@ export default function HomePage() {
                 whileTap={reduce ? undefined : { scale: 0.98 }}
               >
                 <Link
-                  href="/ixl"
+                  href="/path"
                   className="inline-flex items-center rounded-2xl bg-brand px-7 py-3.5 text-sm font-semibold text-white shadow-[var(--shadow)]"
                 >
                   Open English path →

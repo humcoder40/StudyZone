@@ -6,17 +6,23 @@ import {
   EXERCISE_DEFS,
   getExerciseDef,
   getUnitExerciseDefs,
-  ixlSkills,
-  parseIxlSkillKey,
+  parseSkillKey,
+  skillCatalog,
   type ExerciseDef,
-  type IxlSkillDef,
-  type IxlSkillKey,
+  type SkillDef,
+  type SkillKey,
 } from "@/lib/bookExercises";
 
-export type { ExerciseDef, IxlSkillDef, IxlSkillKey };
-export { EXERCISE_DEFS, getExerciseDef, getUnitExerciseDefs, ixlSkills, parseIxlSkillKey };
+export type { ExerciseDef, SkillDef, SkillKey };
+export {
+  EXERCISE_DEFS,
+  getExerciseDef,
+  getUnitExerciseDefs,
+  parseSkillKey,
+  skillCatalog,
+};
 
-export async function getIxlUnitsForBook() {
+export async function getPathUnitsForBook() {
   const book = await prisma.book.findUnique({
     where: { slug: PRACTICE_BOOK_SLUG },
     select: {
@@ -33,7 +39,7 @@ export async function getIxlUnitsForBook() {
   return { book, units: book.units };
 }
 
-export async function getIxlUnitByNumber(unitNumber: number) {
+export async function getUnitByNumber(unitNumber: number) {
   return prisma.unit.findFirst({
     where: { number: unitNumber, book: { slug: PRACTICE_BOOK_SLUG } },
     select: { id: true, number: true, title: true, summary: true },
@@ -91,7 +97,7 @@ export async function getMasterySkillKeysForUnit(unitId: string) {
   return keys.filter((k) => getExerciseDef(k)?.kind === "mcq");
 }
 
-export async function getIxlSkillSmartScore(args: {
+export async function getSkillSmartScore(args: {
   userId: string;
   unitId: string;
   skill: ExerciseDef;
@@ -110,7 +116,7 @@ export function asRecord(value: Prisma.JsonValue): Record<string, unknown> {
     : {};
 }
 
-export async function getQuestionsForIxlSkill(args: {
+export async function getQuestionsForSkill(args: {
   unitId: string;
   skill: ExerciseDef;
 }) {
@@ -129,7 +135,7 @@ export async function getQuestionsForIxlSkill(args: {
 }
 
 export function buildMcqSetFromQuestions(args: {
-  questions: Awaited<ReturnType<typeof getQuestionsForIxlSkill>>;
+  questions: Awaited<ReturnType<typeof getQuestionsForSkill>>;
   skill: ExerciseDef;
 }) {
   const questions = args.questions;
@@ -163,7 +169,7 @@ export function buildMcqSetFromQuestions(args: {
 }
 
 export function buildShortQuestionsFromQuestions(args: {
-  questions: Awaited<ReturnType<typeof getQuestionsForIxlSkill>>;
+  questions: Awaited<ReturnType<typeof getQuestionsForSkill>>;
 }) {
   return args.questions.map((q): ShortQuestion => {
     const payload = asRecord(q.payload);

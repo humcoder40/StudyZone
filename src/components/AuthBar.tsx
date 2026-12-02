@@ -1,26 +1,31 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useSession, signOut } from "@/lib/auth-client";
 import { PlayerHudBar, usePlayerHud } from "@/components/PlayerHud";
 
-export function AuthBar() {
+type InitialUser = {
+  name?: string | null;
+  email?: string | null;
+} | null;
+
+/** Prefer SSR user while client session is hydrating — never flash “Checking…”. */
+export function AuthBar({ initialUser = null }: { initialUser?: InitialUser }) {
+  const pathname = usePathname();
   const { data: session, isPending } = useSession();
   const { hud } = usePlayerHud();
 
-  if (isPending) {
-    return (
-      <div className="text-xs font-medium text-muted">Checking session…</div>
-    );
-  }
+  const user = session?.user ?? (isPending ? initialUser : null);
+  const next = encodeURIComponent(pathname || "/path");
 
-  if (session?.user) {
+  if (user) {
     return (
       <div className="flex w-full max-w-xl flex-col items-end gap-2">
         <div className="flex flex-wrap items-center justify-end gap-3 text-sm">
           <span className="text-muted">
             <strong className="font-semibold text-ink">
-              {session.user.name || session.user.email}
+              {user.name || user.email}
             </strong>
           </span>
           <button
@@ -39,13 +44,13 @@ export function AuthBar() {
   return (
     <div className="flex items-center gap-2 text-sm">
       <Link
-        href="/login"
+        href={`/login?next=${next}`}
         className="rounded-xl border border-line bg-white/80 px-3 py-1.5 text-xs font-semibold text-ink hover:bg-white"
       >
         Log in
       </Link>
       <Link
-        href="/signup"
+        href={`/signup?next=${next}`}
         className="rounded-xl bg-brand px-3 py-1.5 text-xs font-semibold text-white"
       >
         Sign up

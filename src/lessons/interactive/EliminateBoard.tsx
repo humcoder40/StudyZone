@@ -10,7 +10,7 @@ export type EliminateOption = {
   reason: string;
 };
 
-/** IXL-style eliminate wrong options, then lock the keeper. */
+/** Eliminate wrong options, then lock the keeper. */
 export function EliminateBoard({
   stem,
   options,

@@ -3,7 +3,7 @@ import { headers } from "next/headers";
 import { z } from "zod";
 import { auth } from "@/lib/auth";
 import { recordSkillAnswer, readSkillSmartScore } from "@/lib/skillProgress";
-import { getMasterySkillKeysForUnit } from "@/lib/ixl";
+import { getMasterySkillKeysForUnit } from "@/lib/path";
 
 export const runtime = "nodejs";
 

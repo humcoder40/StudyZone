@@ -64,6 +64,7 @@ export function ScorePracticeBar({
   );
 }
 
+/** Inline CTA at the end of Learn — scrolls with the page, not sticky. */
 export function BottomPracticeCta({
   href,
   label,
@@ -72,11 +73,14 @@ export function BottomPracticeCta({
   label: string;
 }) {
   return (
-    <Link
-      href={href}
-      className="inline-flex w-full items-center justify-center rounded-3xl bg-brand px-6 py-4 text-sm font-semibold text-white shadow-[var(--shadow)]"
-    >
-      {label}
-    </Link>
+    <div className="pt-2">
+      <Link
+        href={href}
+        className="flex w-full items-center justify-center rounded-[1.25rem] bg-brand px-6 py-4 text-sm font-semibold text-white shadow-[var(--shadow)]"
+      >
+        {label}
+      </Link>
+    </div>
   );
 }
+

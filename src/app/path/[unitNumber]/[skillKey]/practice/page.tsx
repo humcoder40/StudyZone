@@ -8,16 +8,16 @@ import { auth } from "@/lib/auth";
 import {
   buildMcqSetFromQuestions,
   buildShortQuestionsFromQuestions,
-  getIxlSkillSmartScore,
-  getIxlUnitByNumber,
-  getQuestionsForIxlSkill,
-  parseIxlSkillKey,
-} from "@/lib/ixl";
+  getSkillSmartScore,
+  getUnitByNumber,
+  getQuestionsForSkill,
+  parseSkillKey,
+} from "@/lib/path";
 import { SMART_SCORE_TARGET } from "@/lib/smartScore";
 
 export const dynamic = "force-dynamic";
 
-export default async function IxlSkillPracticePage({
+export default async function SkillPracticePage({
   params,
 }: {
   params: Promise<{ unitNumber: string; skillKey: string }>;
@@ -26,18 +26,28 @@ export default async function IxlSkillPracticePage({
   const unitNo = Number(unitNumber);
   if (!Number.isFinite(unitNo)) notFound();
 
-  const unit = await getIxlUnitByNumber(unitNo);
+  const unit = await getUnitByNumber(unitNo);
   if (!unit) notFound();
 
-  const skill = parseIxlSkillKey(skillKey);
+  const skill = parseSkillKey(skillKey);
   if (!skill) notFound();
 
-  const questions = await getQuestionsForIxlSkill({ unitId: unit.id, skill });
-  const learnHref = `/ixl/${unit.number}/${skill.key}`;
+  const session = await auth.api.getSession({ headers: await headers() });
+  const userId = session?.user?.id as string | undefined;
+  const initialUser = session?.user
+    ? { name: session.user.name, email: session.user.email }
+    : null;
+
+  const questions = await getQuestionsForSkill({ unitId: unit.id, skill });
+  const learnHref = `/path/${unit.number}/${skill.key}`;
 
   if (questions.length === 0) {
     return (
-      <PracticeShell eyebrow={`Unit ${unit.number}`} title={skill.title}>
+      <PracticeShell
+        eyebrow={`Unit ${unit.number}`}
+        title={skill.title}
+        initialUser={initialUser}
+      >
         <p className="mb-4 text-sm leading-relaxed text-muted">
           No book exercises are loaded for this skill yet.
         </p>
@@ -53,10 +63,8 @@ export default async function IxlSkillPracticePage({
 
   if (skill.kind === "mcq") {
     const set = buildMcqSetFromQuestions({ questions, skill });
-    const session = await auth.api.getSession({ headers: await headers() });
-    const userId = session?.user?.id as string | undefined;
     const progress = userId
-      ? await getIxlSkillSmartScore({
+      ? await getSkillSmartScore({
           userId,
           unitId: unit.id,
           skill,
@@ -64,7 +72,11 @@ export default async function IxlSkillPracticePage({
       : { smartScore: 0 };
 
     return (
-      <PracticeShell eyebrow={`Unit ${unit.number}`} title={skill.title}>
+      <PracticeShell
+        eyebrow={`Unit ${unit.number}`}
+        title={skill.title}
+        initialUser={initialUser}
+      >
         <p className="mb-4 text-sm leading-relaxed text-muted">
           Answer carefully — aim for a SmartScore of{" "}
           <strong>{SMART_SCORE_TARGET}</strong>. Wrong answers still teach you
@@ -85,10 +97,14 @@ export default async function IxlSkillPracticePage({
 
   const shorts = buildShortQuestionsFromQuestions({ questions });
   return (
-    <PracticeShell eyebrow={`Unit ${unit.number}`} title={skill.title}>
+    <PracticeShell
+      eyebrow={`Unit ${unit.number}`}
+      title={skill.title}
+      initialUser={initialUser}
+    >
       <p className="mb-4 text-sm leading-relaxed text-muted">
-        These prompts come from your textbook. Type your answer, open the
-        model key, or get feedback on your writing.
+        These prompts come from your textbook. Type your answer, open the model
+        key, or get feedback on your writing.
       </p>
       <div className="grid gap-5">
         {shorts.map((q) => (

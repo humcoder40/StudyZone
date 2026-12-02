@@ -1,12 +1,12 @@
 /** Per-chapter teach packs — chapter map cards link into Learn skills. */
 
-import type { IxlSkillKey } from "@/lib/ixl";
+import type { SkillKey } from "@/lib/path";
 
 export type UnitConcept = {
   label: string;
   detail: string;
   /** Learn skill this idea belongs to — card taps open that Learn page. */
-  opens: IxlSkillKey;
+  opens: SkillKey;
 };
 
 export type UnitTeachPack = {

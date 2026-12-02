@@ -4,16 +4,16 @@ import { AuthBar } from "@/components/AuthBar";
 import { UnitPath } from "@/components/UnitPath";
 import { auth } from "@/lib/auth";
 import {
-  getIxlUnitsForBook,
+  getPathUnitsForBook,
   getPracticeSkillKeysForUnit,
-} from "@/lib/ixl";
+} from "@/lib/path";
 import { prisma } from "@/lib/db";
 import { SMART_SCORE_TARGET } from "@/lib/smartScore";
 
 export const dynamic = "force-dynamic";
 
-export default async function IxlBookHomePage() {
-  const data = await getIxlUnitsForBook();
+export default async function PathHomePage() {
+  const data = await getPathUnitsForBook();
   if (!data) {
     return (
       <main className="mx-auto w-full max-w-3xl px-5 py-12">
@@ -87,7 +87,13 @@ export default async function IxlBookHomePage() {
         >
           ← StudyZone
         </Link>
-        <AuthBar />
+        <AuthBar
+          initialUser={
+            session?.user
+              ? { name: session.user.name, email: session.user.email }
+              : null
+          }
+        />
       </div>
 
       <div className="overflow-hidden rounded-[1.75rem] border border-line bg-gradient-to-br from-brand to-[#0a4d38] p-6 text-white shadow-[var(--shadow)] sm:p-8">

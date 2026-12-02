@@ -10,7 +10,7 @@ export type PredictOption = {
   reveal: string;
 };
 
-/** IXL-style predict → reveal. */
+/** Predict → reveal. */
 export function PredictChips({
   prompt,
   options,

@@ -1,7 +1,7 @@
 /**
- * Seed IXL banks from PTB Class-10 English BOOK exercises.
+ * Seed practice banks from PTB Class-10 English BOOK exercises.
  * Reading = exact “Choose the correct option” stems
- * Glossary = unit glossary (IXL meaning/spelling drills)
+ * Glossary = unit glossary (meaning / spelling drills)
  * Grammar = book language exercises → MCQ
  * Short = book “Answer the following” (typed + model + AI)
  *

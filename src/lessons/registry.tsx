@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { IxlSkillKey } from "@/lib/ixl";
+import type { SkillKey } from "@/lib/path";
 import { EditLesson } from "@/lessons/byType/EditLesson";
 import { FiguresLesson } from "@/lessons/byType/FiguresLesson";
 import { GlossaryTypeLesson } from "@/lessons/byType/GlossaryLesson";
@@ -42,7 +42,7 @@ const byUnitKey = new Map(unitLessons.map((l) => [l.key, l]));
 
 export function getSkillLesson(
   unitNumber: number,
-  skillKey: IxlSkillKey,
+  skillKey: SkillKey,
 ): { Lesson: (props: SkillLessonProps) => ReactNode } | null {
   const specific = byUnitKey.get(`${unitNumber}:${skillKey}` as LessonKey);
   if (specific) return specific;

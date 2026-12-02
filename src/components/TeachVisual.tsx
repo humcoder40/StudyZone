@@ -2,7 +2,7 @@
 
 import { motion, useReducedMotion } from "framer-motion";
 
-/** IXL-style teach diagrams for Learn screens. */
+/** Teach diagrams for Learn screens. */
 export function TeachVisual({
   kind,
 }: {
