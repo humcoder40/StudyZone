@@ -6,6 +6,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import type { McqOption, McqQuestion, McqSet } from "@/data/exercises";
 import { saveAttemptAnswer } from "@/lib/saveAttempt";
 import { useSession } from "@/lib/auth-client";
+import { refreshPlayerHud } from "@/components/PlayerHud";
 import {
   SMART_SCORE_TARGET,
   applySmartScore,
@@ -188,6 +189,7 @@ export function SkillPractice({
               (data.unitClearedNow ? " · Unit cleared!" : "") +
               (newBadges[0] ? ` · Badge: ${newBadges[0].title}` : ""),
           );
+          refreshPlayerHud();
         } else {
           setXpNote(null);
         }

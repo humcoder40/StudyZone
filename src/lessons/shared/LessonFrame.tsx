@@ -35,6 +35,8 @@ export function LessonFrame({
     statusText,
     loggedIn,
     hasPractice,
+    chapterHint,
+    unitFocus,
   } = props;
 
   return (
@@ -58,6 +60,11 @@ export function LessonFrame({
           <p className="mt-3 max-w-md text-sm leading-snug text-white/85">
             {blurb}
           </p>
+          {unitFocus ? (
+            <p className="mt-4 inline-block rounded-full bg-white/15 px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-white/90">
+              {unitFocus}
+            </p>
+          ) : null}
         </div>
       </motion.section>
 
@@ -71,6 +78,15 @@ export function LessonFrame({
         isMcq={isMcq}
         practiceLabel={practiceLabel}
       />
+
+      {chapterHint ? (
+        <div className="rounded-[1.25rem] border border-accent/35 bg-accent-soft/70 px-4 py-3.5 sm:px-5">
+          <p className="text-[11px] font-bold uppercase tracking-wide text-ink/70">
+            This chapter
+          </p>
+          <p className="mt-1 text-sm leading-relaxed text-ink">{chapterHint}</p>
+        </div>
+      ) : null}
 
       {children}
 

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { AuthBar } from "@/components/AuthBar";
+import { UnitConceptMap } from "@/components/UnitConceptMap";
 import { UnitExerciseBoard } from "@/components/UnitExerciseBoard";
 import { UnitScene } from "@/components/UnitScene";
 import { UnitSummaryCard } from "@/components/UnitSummaryCard";
@@ -13,6 +14,7 @@ import {
   getSkillPracticeCount,
 } from "@/lib/path";
 import { getUnitSummary } from "@/lib/unitSummaries";
+import { getUnitTeachPack } from "@/lib/unitTeach";
 
 export const dynamic = "force-dynamic";
 
@@ -30,6 +32,7 @@ export default async function UnitSkillsPage({
   if (!unit) notFound();
 
   const chapterSummary = getUnitSummary(unit.number);
+  const teachPack = getUnitTeachPack(unit.number);
   const defs = getUnitExerciseDefs(unit.number);
 
   const session = await auth.api.getSession({ headers: await headers() });
@@ -95,6 +98,12 @@ export default async function UnitSkillsPage({
       <UnitScene unitNumber={unit.number} title={unit.title} />
 
       {chapterSummary ? <UnitSummaryCard summary={chapterSummary} /> : null}
+
+      <UnitConceptMap
+        unitNumber={unit.number}
+        pack={teachPack}
+        availableKeys={rows.map((r) => r.def.key)}
+      />
 
       <UnitExerciseBoard unitNumber={unit.number} rows={rows} />
     </main>

@@ -12,6 +12,7 @@ import { ShortTypeLesson } from "@/lessons/byType/ShortLesson";
 import { WritingLesson } from "@/lessons/byType/WritingLesson";
 import type { LessonKey, SkillLessonModule, SkillLessonProps } from "@/lessons/types";
 import { Unit1GlossaryLesson } from "@/lessons/unit1/GlossaryLesson";
+import { Unit1GrammarLesson } from "@/lessons/unit1/GrammarLesson";
 import { Unit1ReadingLesson } from "@/lessons/unit1/ReadingLesson";
 import { Unit1ShortLesson } from "@/lessons/unit1/ShortLesson";
 import { Unit4ReadingLesson } from "@/lessons/unit4/ReadingLesson";
@@ -21,6 +22,8 @@ const unitLessons: SkillLessonModule[] = [
   { key: "1:mcq-vocab", Lesson: Unit1ReadingLesson },
   { key: "1:mcq-spelling", Lesson: Unit1GlossaryLesson },
   { key: "1:short", Lesson: Unit1ShortLesson },
+  { key: "1:mcq-figures", Lesson: Unit1GrammarLesson },
+  { key: "1:mcq-ough", Lesson: Unit1GrammarLesson },
   { key: "4:mcq-vocab", Lesson: Unit4ReadingLesson },
 ];
 

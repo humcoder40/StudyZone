@@ -4,18 +4,21 @@ import { LessonFrame } from "@/lessons/shared/LessonFrame";
 import { ExampleCallout, TeachSection } from "@/lessons/shared/TeachSection";
 import { GlossaryFlipDeck } from "@/lessons/shared/GlossaryFlipDeck";
 import { getGlossaryFlipCards } from "@/lessons/glossaryCards";
+import { getUnitLessonPack } from "@/lessons/unitLessonPacks";
 import { VocabFlowDiagram } from "@/lessons/shared/Visuals";
 import type { SkillLessonProps } from "@/lessons/types";
 
 export function GlossaryTypeLesson(props: SkillLessonProps) {
   const cards = getGlossaryFlipCards(props.unitNumber);
+  const pack = getUnitLessonPack(props.unitNumber);
+  const g = pack.glossary;
 
   return (
     <LessonFrame
       props={props}
       eyebrow={`Unit ${props.unitNumber} · Word meanings`}
-      title="Own the word before the quiz"
-      blurb="Flip the chapter words, watch for traps, then practise."
+      title={g.title}
+      blurb={g.blurb}
       gradient="linear-gradient(135deg,#1e3a8a 0%,#2563eb 48%,#0f6b4c 125%)"
       practiceLabel="Practice word meanings →"
     >

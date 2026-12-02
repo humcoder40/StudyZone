@@ -49,12 +49,12 @@ export const unitTeachPacks: Record<number, UnitTeachPack> = {
       {
         label: "Figures of speech",
         detail: "Simile, metaphor, idiom, oxymoron, alliteration.",
-        opens: "mcq-grammar",
+        opens: "mcq-figures",
       },
       {
         label: "–ough words",
         detail: "though / cough / rough / enough / thought / through.",
-        opens: "mcq-grammar",
+        opens: "mcq-ough",
       },
     ],
     skillHints: {

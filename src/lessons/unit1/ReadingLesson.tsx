@@ -1,23 +1,31 @@
 "use client";
 
 import Link from "next/link";
+import { BeatGrid, TrapList } from "@/lessons/shared/ChapterBits";
 import { LessonFrame } from "@/lessons/shared/LessonFrame";
 import { TeachSection } from "@/lessons/shared/TeachSection";
 import { ReformChainDiagram } from "@/lessons/shared/Visuals";
+import { getUnitLessonPack } from "@/lessons/unitLessonPacks";
 import type { SkillLessonProps } from "@/lessons/types";
 
 export function Unit1ReadingLesson(props: SkillLessonProps) {
+  const r = getUnitLessonPack(1).reading;
+
   return (
     <LessonFrame
       props={props}
       eyebrow="Unit 1 · Reading"
-      title="Social Reforms — justice for the weak"
-      blurb="No Reading MCQs in the book for Unit 1. Lock the essay map, then practise Glossary, Language, and Short Qs."
+      title={r.title}
+      blurb={r.blurb}
       gradient="linear-gradient(135deg,#1c1917 0%,#44403c 40%,#0f6b4c 130%)"
       isMcq={false}
       practiceLabel="Open Unit 1 path"
     >
       <div className="space-y-6">
+        <TeachSection title="Chapter story map" lead={r.storyLead}>
+          <BeatGrid beats={r.beats} />
+        </TeachSection>
+
         <TeachSection
           title="The essay in one diagram"
           lead="Past unfairness → teaching of justice → reforms for women, orphans, and slaves."
@@ -25,12 +33,28 @@ export function Unit1ReadingLesson(props: SkillLessonProps) {
           <ReformChainDiagram />
         </TeachSection>
 
+        <TeachSection title="Traps to avoid">
+          <TrapList traps={r.traps} />
+        </TeachSection>
+
         <TeachSection title="Where to practise">
           <div className="grid gap-3 sm:grid-cols-3">
             {[
-              { href: "/path/1/mcq-spelling", title: "Glossary", blurb: "patriarchal, emancipation…" },
-              { href: "/path/1/mcq-figures", title: "Figures", blurb: "simile, metaphor…" },
-              { href: "/path/1/short", title: "Short Qs", blurb: "Full-sentence answers" },
+              {
+                href: "/path/1/mcq-spelling",
+                title: "Glossary",
+                blurb: "patriarchal, emancipation…",
+              },
+              {
+                href: "/path/1/mcq-figures",
+                title: "Figures",
+                blurb: "simile, metaphor…",
+              },
+              {
+                href: "/path/1/short",
+                title: "Short Qs",
+                blurb: "Full-sentence answers",
+              },
             ].map((c) => (
               <Link
                 key={c.href}

@@ -9,9 +9,29 @@ import {
   parseSkillKey,
 } from "@/lib/path";
 import { smartScoreLabel } from "@/lib/smartScore";
+import { getUnitTeachPack } from "@/lib/unitTeach";
 import { getSkillLesson } from "@/lessons/registry";
 
 export const dynamic = "force-dynamic";
+
+function hintForSkill(
+  skillKey: string,
+  hints: ReturnType<typeof getUnitTeachPack>["skillHints"],
+) {
+  if (skillKey === "mcq-vocab" || skillKey.startsWith("mcq-vocab"))
+    return hints.reading ?? null;
+  if (skillKey === "mcq-spelling") return hints.glossary ?? null;
+  if (
+    skillKey === "mcq-grammar" ||
+    skillKey === "mcq-figures" ||
+    skillKey === "mcq-ough" ||
+    skillKey === "mcq-hyphens"
+  )
+    return hints.grammar ?? null;
+  if (skillKey === "short" || skillKey.startsWith("short"))
+    return hints.short ?? null;
+  return null;
+}
 
 export default async function SkillLearnPage({
   params,
@@ -42,6 +62,8 @@ export default async function SkillLearnPage({
       })
     : null;
 
+  const teachPack = getUnitTeachPack(unit.number);
+  const chapterHint = hintForSkill(skill.key, teachPack.skillHints);
   const level = progress?.level ?? 1;
   const smartScore = progress?.smartScore ?? 0;
   const statusText = progress ? smartScoreLabel(progress.smartScore) : null;
@@ -71,6 +93,7 @@ export default async function SkillLearnPage({
       </h1>
       <p className="mt-2 text-sm text-muted">
         Unit {unit.number} · {unit.title}
+        {teachPack.focus ? ` · ${teachPack.focus}` : ""}
       </p>
 
       <div className="mt-8">
@@ -84,6 +107,8 @@ export default async function SkillLearnPage({
           statusText={statusText}
           loggedIn={Boolean(userId)}
           hasPractice={hasPractice}
+          chapterHint={chapterHint}
+          unitFocus={teachPack.focus}
         />
       </div>
     </main>

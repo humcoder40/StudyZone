@@ -13,6 +13,10 @@ export type SkillLessonProps = {
   statusText: string | null;
   loggedIn: boolean;
   hasPractice: boolean;
+  /** Chapter-specific tip from the unit teach pack. */
+  chapterHint?: string | null;
+  /** Short chapter focus line (e.g. “Climate action · Earth now”). */
+  unitFocus?: string | null;
 };
 
 export type SkillLessonModule = {
