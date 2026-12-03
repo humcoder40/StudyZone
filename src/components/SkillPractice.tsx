@@ -162,7 +162,7 @@ export function SkillPractice({
     setPicked(null);
   }, [set.questions]);
 
-  // When session appears (or on mount while logged in), pull DB SmartScore.
+  // When session appears (or on mount while logged in), pull DB Skill score.
   useEffect(() => {
     if (sessionPending || !session?.user) return;
     if (syncedRef.current && initialSmartScore > 0) return;
@@ -260,13 +260,13 @@ export function SkillPractice({
         setSaveNote("Progress saved.");
       } else if (res.status === 401) {
         if (!sessionPending) {
-          setSaveNote("Log in to save SmartScore.");
+          setSaveNote("Log in to save Skill score.");
         }
       } else {
-        setSaveNote("Could not save SmartScore.");
+        setSaveNote("Could not save Skill score.");
       }
     } catch {
-      setSaveNote("Could not save SmartScore.");
+      setSaveNote("Could not save Skill score.");
     }
 
     if (next >= SMART_SCORE_TARGET) {
@@ -295,11 +295,11 @@ export function SkillPractice({
 
   return (
     <div>
-      {/* SmartScore meter */}
+      {/* Skill score meter */}
       <div className="sz-surface rounded-[1.5rem] p-4 sm:p-5">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="sz-eyebrow text-muted">SmartScore · Level {level}</p>
+            <p className="sz-eyebrow text-muted">Skill score · Level {level}</p>
             <div className="mt-1 flex items-center gap-2.5">
               <motion.p
                 key={smartScore}
@@ -361,7 +361,7 @@ export function SkillPractice({
                     <Link href={loginHref} className="font-bold text-brand underline">
                       Log in
                     </Link>{" "}
-                    to save SmartScore.
+                    to save Skill score.
                   </>
                 ) : (
                   saveNote

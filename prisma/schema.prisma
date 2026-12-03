@@ -438,7 +438,7 @@ model UnitClear {
   @@index([userId, bookId])
 }
 
-/// Per-user SmartScore for a unit skill (e.g. unit 1 · mcq-verb).
+/// Per-user skill score for a unit skill (e.g. unit 1 · mcq-verb).
 model SkillProgress {
   id           String   @id @default(cuid())
   userId       String
@@ -448,7 +448,7 @@ model SkillProgress {
   smartScore   Int      @default(0)
   answeredCount Int     @default(0)
   correctCount Int      @default(0)
-  /// Highest SmartScore reached in any session
+  /// Highest skill score reached in any session
   bestScore    Int      @default(0)
   masteredAt   DateTime?
   lastPlayedAt DateTime @default(now())

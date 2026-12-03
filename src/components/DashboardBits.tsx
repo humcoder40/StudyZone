@@ -113,7 +113,7 @@ function HeroContinue({
           <p className="mt-2.5 max-w-lg text-sm leading-relaxed text-white/85">
             {firstName
               ? "Pick up where you left off — your next win is one lesson away."
-              : "Learn each chapter with clear diagrams, practise to a SmartScore, and get short answers checked with AI — all from your PTB textbook."}
+              : "Learn each chapter with clear diagrams, practise to a Skill score, and get short answers checked with AI — all from your PTB textbook."}
           </p>
 
           {unit ? (
@@ -140,7 +140,7 @@ function HeroContinue({
                 <p className="mt-0.5 text-xs text-white/70">
                   {started
                     ? `${unit.progress}% done — keep the run going`
-                    : `Learn the key ideas, then practise to SmartScore ${SMART_SCORE_TARGET}`}
+                    : `Learn the key ideas, then practise to Skill score ${SMART_SCORE_TARGET}`}
                 </p>
               </div>
               <Link
@@ -233,7 +233,7 @@ function XpPanel({
 }) {
   const rules = [
     { xp: xpRules.correct, label: "every correct answer" },
-    { xp: xpRules.skill, label: `a skill hits SmartScore ${SMART_SCORE_TARGET}` },
+    { xp: xpRules.skill, label: `a skill hits Skill score ${SMART_SCORE_TARGET}` },
     { xp: xpRules.unit, label: "a whole unit cleared" },
   ];
 
@@ -247,12 +247,12 @@ function XpPanel({
         <p className="sz-eyebrow text-accent">
           {signedIn ? "Your XP" : "XP · streaks · badges"}
         </p>
-        <a
-          href="#badges"
+        <Link
+          href="/progress#badges"
           className="text-[11px] font-bold text-night-muted hover:text-night-ink"
         >
           Badges →
-        </a>
+        </Link>
       </div>
 
       <div className="mt-3.5 flex items-center gap-4">
@@ -547,19 +547,22 @@ function PreviewTile({
 /* Badges + how it works                                               */
 /* ------------------------------------------------------------------ */
 
-function BadgeShelf({
+/** Full trophy list — used on Progress. */
+export function BadgeShelf({
   badges,
   earned,
   signedIn,
+  id = "badges",
 }: {
   badges: DashboardBadge[];
   earned: Set<string>;
   signedIn: boolean;
+  id?: string;
 }) {
   const earnedCount = badges.filter((b) => earned.has(b.slug)).length;
 
   return (
-    <SectionCard id="badges">
+    <SectionCard id={id}>
       <div className="flex items-end justify-between gap-2">
         <div>
           <p className="sz-eyebrow text-accent-deep">Badges</p>
@@ -602,11 +605,11 @@ function BadgeShelf({
                 </span>
                 <span className="min-w-0 flex-1">
                   <span
-                    className={`block truncate text-[13px] font-bold ${has ? "text-ink" : "text-ink/70"}`}
+                    className={`block truncate text-sm font-bold ${has ? "text-ink" : "text-ink/70"}`}
                   >
                     {b.title}
                   </span>
-                  <span className="block text-[11px] leading-snug text-muted">
+                  <span className="block text-xs leading-snug text-muted sm:text-[13px]">
                     {b.description}
                   </span>
                 </span>
@@ -623,7 +626,116 @@ function BadgeShelf({
 
       {!signedIn ? (
         <p className="mt-3 text-xs text-muted">
-          <Link href="/signup?next=%2F" className="font-bold text-brand hover:underline">
+          <Link
+            href="/signup?next=%2Fprogress%23badges"
+            className="font-bold text-brand hover:underline"
+          >
+            Sign up
+          </Link>{" "}
+          to start collecting.
+        </p>
+      ) : null}
+    </SectionCard>
+  );
+}
+
+/** Compact dashboard strip — count, latest badge, link to full shelf. */
+function BadgePeek({
+  badges,
+  earned,
+  signedIn,
+}: {
+  badges: DashboardBadge[];
+  earned: Set<string>;
+  signedIn: boolean;
+}) {
+  const earnedCount = badges.filter((b) => earned.has(b.slug)).length;
+  const latest =
+    badges.find((b) => earned.has(b.slug)) ??
+    badges[0] ??
+    null;
+  const latestEarned = latest ? earned.has(latest.slug) : false;
+
+  return (
+    <SectionCard>
+      <div className="flex items-end justify-between gap-2">
+        <div>
+          <p className="sz-eyebrow text-accent-deep">Badges</p>
+          <h2 className="mt-0.5 font-display text-xl font-semibold text-ink">
+            Trophy shelf
+          </h2>
+        </div>
+        {badges.length > 0 ? (
+          <p className="rounded-full bg-accent-soft px-2.5 py-1 text-[11px] font-bold text-ink">
+            {earnedCount}/{badges.length}
+          </p>
+        ) : null}
+      </div>
+
+      {latest ? (
+        <div
+          className={`mt-3 flex items-center gap-3 rounded-2xl border px-2.5 py-2.5 ${
+            latestEarned
+              ? "border-accent/60 bg-accent-soft/60"
+              : "border-line bg-paper-2/70"
+          }`}
+        >
+          <span
+            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${
+              latestEarned
+                ? "bg-accent text-ink shadow-[0_3px_0_var(--accent-deep)]"
+                : "bg-bg-deep text-muted"
+            }`}
+          >
+            {latestEarned ? <TrophyIcon size={18} /> : <LockIcon size={16} />}
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-[13px] font-bold text-ink">
+              {latestEarned ? latest.title : "Next up"}
+            </span>
+            <span className="block truncate text-[11px] text-muted">
+              {latestEarned
+                ? latest.description
+                : latest.title + " — " + latest.description}
+            </span>
+          </span>
+        </div>
+      ) : (
+        <p className="mt-3 text-sm text-muted">Practise to unlock badges.</p>
+      )}
+
+      {badges.length > 0 ? (
+        <div className="mt-3 flex items-center gap-1.5" aria-hidden>
+          {badges.map((b) => {
+            const has = earned.has(b.slug);
+            return (
+              <span
+                key={b.slug}
+                title={b.title}
+                className={`flex h-8 w-8 items-center justify-center rounded-full ${
+                  has
+                    ? "bg-accent text-ink shadow-[0_2px_0_var(--accent-deep)]"
+                    : "bg-bg-deep text-muted/70"
+                }`}
+              >
+                {has ? <TrophyIcon size={14} /> : <LockIcon size={12} />}
+              </span>
+            );
+          })}
+        </div>
+      ) : null}
+
+      <Link
+        href="/progress#badges"
+        className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-brand hover:underline"
+      >
+        See all badges
+        <ArrowRightIcon size={12} />
+      </Link>
+
+      {!signedIn ? (
+        <p className="mt-2 text-xs text-muted">
+          <Link href="/signup?next=%2Fprogress%23badges" className="font-bold text-brand hover:underline">
             Sign up
           </Link>{" "}
           to start collecting.
@@ -642,7 +754,7 @@ function HowItWorks() {
     },
     {
       k: "Practise",
-      v: `Book MCQs until your SmartScore hits ${SMART_SCORE_TARGET}.`,
+      v: `Book MCQs until your Skill score hits ${SMART_SCORE_TARGET}.`,
       icon: <TargetIcon size={18} />,
     },
     {
@@ -750,7 +862,7 @@ export function Dashboard({
           tone: "gold",
         },
         {
-          label: "SmartScore goal",
+          label: "Skill score goal",
           value: SMART_SCORE_TARGET,
           note: "per exercise",
           icon: <TargetIcon size={18} />,
@@ -803,7 +915,7 @@ export function Dashboard({
       </Reveal>
 
       <Reveal className="lg:col-span-4" delay={0.26}>
-        <BadgeShelf badges={badges} earned={earned} signedIn={signedIn} />
+        <BadgePeek badges={badges} earned={earned} signedIn={signedIn} />
       </Reveal>
     </div>
   );

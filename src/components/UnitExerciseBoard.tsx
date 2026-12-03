@@ -182,7 +182,7 @@ export function UnitExerciseBoard({
             <StarIcon size={18} fill="currentColor" strokeWidth={1.5} />
           </span>
           <p className="text-sm font-semibold">
-            Unit cleared — every exercise hit SmartScore {SMART_SCORE_TARGET}.
+            Unit cleared — every exercise hit Skill score {SMART_SCORE_TARGET}.
           </p>
         </div>
       )}

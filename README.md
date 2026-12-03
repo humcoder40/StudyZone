@@ -1,6 +1,6 @@
 # StudyZone (web app)
 
-Class 10 English (PTB) Learn → Practice platform: chapter path, SmartScore, XP, book exercises, optional AI grading.
+Class 10 English (PTB) Learn → Practice platform: chapter path, Skill score, XP, book exercises, optional AI grading.
 
 ## Local setup
 

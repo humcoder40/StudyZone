@@ -57,7 +57,7 @@ function SignupForm() {
         Create your account
       </h1>
       <p className="mt-1.5 text-sm text-muted">
-        Save your SmartScore, XP, streaks and unit progress.
+        Save your Skill score, XP, streaks and unit progress.
       </p>
 
       <p className="sz-eyebrow mb-1.5 mt-5 text-muted">I am a</p>

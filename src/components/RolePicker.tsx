@@ -30,7 +30,7 @@ const ROLES: {
     live: false,
     soonTitle: "Parent accounts are coming soon",
     soonBody:
-      "You will be able to follow your child’s SmartScores, streaks and the exercises they find hard.",
+      "You will be able to follow your child’s Skill scores, streaks and the exercises they find hard.",
   },
   {
     id: "teacher",

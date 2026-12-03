@@ -51,7 +51,7 @@ function Float({
 
 const POINTS = [
   { icon: <BookIcon size={16} />, text: "Every chapter explained with scenes and diagrams" },
-  { icon: <TargetIcon size={16} />, text: `Practise book MCQs to a SmartScore of ${SMART_SCORE_TARGET}` },
+  { icon: <TargetIcon size={16} />, text: `Practise book MCQs to a Skill score of ${SMART_SCORE_TARGET}` },
   { icon: <PencilIcon size={16} />, text: "Short answers checked with AI feedback" },
 ];
 
@@ -84,7 +84,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
             className="absolute left-0 top-4 w-56 rounded-3xl border-4 border-paper bg-paper p-4 text-ink shadow-[0_18px_40px_rgba(0,0,0,0.35)]"
             rotate={-4}
           >
-            <p className="sz-eyebrow text-brand">SmartScore</p>
+            <p className="sz-eyebrow text-brand">Skill score</p>
             <div className="mt-2 flex items-center gap-3">
               <span className="relative block h-[76px] w-[76px]">
                 <svg viewBox="0 0 76 76" className="h-full w-full -rotate-90">

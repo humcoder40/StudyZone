@@ -54,7 +54,7 @@ function LoginForm() {
         Welcome back
       </h1>
       <p className="mt-1.5 text-sm text-muted">
-        Sign in so your SmartScore and XP save on this device and the next.
+        Sign in so your Skill score and XP save on this device and the next.
       </p>
 
       <p className="sz-eyebrow mb-1.5 mt-5 text-muted">I am a</p>

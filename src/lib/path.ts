@@ -91,7 +91,7 @@ export async function getPracticeSkillKeysForUnit(unitId: string) {
   return keys;
 }
 
-/** MCQ exercises only — SmartScore mastery / unit clear. */
+/** MCQ exercises only — Skill score mastery / unit clear. */
 export async function getMasterySkillKeysForUnit(unitId: string) {
   const keys = await getPracticeSkillKeysForUnit(unitId);
   return keys.filter((k) => getExerciseDef(k)?.kind === "mcq");

@@ -1,4 +1,4 @@
-/** SmartScore (0–100). Target mastery = 80. */
+/** Skill score (0–100). Target mastery = 80. */
 
 export const SMART_SCORE_TARGET = 80;
 export const SMART_SCORE_MASTER = 100;

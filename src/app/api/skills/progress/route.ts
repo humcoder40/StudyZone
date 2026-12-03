@@ -52,7 +52,7 @@ export async function POST(req: Request) {
     const session = await auth.api.getSession({ headers: await headers() });
     if (!session?.user?.id) {
       return NextResponse.json(
-        { error: "Log in to save SmartScore." },
+        { error: "Log in to save Skill score." },
         { status: 401 },
       );
     }

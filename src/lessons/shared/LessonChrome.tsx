@@ -28,7 +28,7 @@ export function ScorePracticeBar({
     <div className="sz-surface flex flex-wrap items-center justify-between gap-4 rounded-[1.25rem] px-5 py-4">
       <div>
         <p className="sz-eyebrow text-muted">
-          {isMcq ? `SmartScore · Level ${level}` : "Written practice"}
+          {isMcq ? `Skill score · Level ${level}` : "Written practice"}
         </p>
         {isMcq ? (
           <>

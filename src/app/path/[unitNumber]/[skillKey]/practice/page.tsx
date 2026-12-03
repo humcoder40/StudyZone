@@ -73,7 +73,7 @@ export default async function SkillPracticePage({
       <PracticeShell eyebrow={eyebrow} title={skill.title} backHref={learnHref}>
         {shellUnit}
         <p className="mb-4 text-sm leading-relaxed text-muted">
-          Answer carefully — aim for a SmartScore of{" "}
+          Answer carefully — aim for a Skill score of{" "}
           <strong className="text-ink">{SMART_SCORE_TARGET}</strong>. Wrong
           answers still teach you with a short explanation.
         </p>

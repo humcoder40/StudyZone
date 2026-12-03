@@ -62,7 +62,7 @@ export default async function UnitSkillsPage({
       const progress = smartScores ? smartScores[idx] : null;
       const score = progress?.smartScore ?? 0;
       const label = progress
-        ? `SmartScore ${score}/100 · L${progress.level}`
+        ? `Skill score ${score}/100 · L${progress.level}`
         : "Not started · Learn first";
       return { def, count, score, label };
     })

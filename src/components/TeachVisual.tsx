@@ -82,7 +82,7 @@ function ReadingDiagram() {
           </g>
         ))}
         <text x="8" y="150" fontSize="11" className="fill-muted">
-          Same stems as your textbook — SmartScore rewards consistency.
+          Same stems as your textbook — Skill score rewards consistency.
         </text>
       </svg>
       <figcaption className="mt-1 text-xs text-muted">
@@ -213,7 +213,7 @@ function SmartScoreDiagram() {
     <>
       <svg viewBox="0 0 400 100" className="h-auto w-full" aria-hidden>
         <text x="8" y="18" fontSize="13" fontWeight="700" className="fill-ink">
-          SmartScore
+          Skill score
         </text>
         <rect x="8" y="40" width="360" height="20" rx="10" className="fill-bg-deep" />
         <rect x="8" y="40" width="288" height="20" rx="10" className="fill-brand" />

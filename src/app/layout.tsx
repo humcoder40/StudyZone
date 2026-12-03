@@ -24,7 +24,7 @@ const nastaliq = Noto_Nastaliq_Urdu({
 export const metadata: Metadata = {
   title: "StudyZone · Class 10 English",
   description:
-    "StudyZone helps Class 10 students learn PTB English — chapter scenes, diagrams, SmartScore practice, and AI-checked short answers.",
+    "StudyZone helps Class 10 students learn PTB English — chapter scenes, diagrams, Skill score practice, and AI-checked short answers.",
 };
 
 /** SSR the signed-in user so the top bar never flashes "Log in" on reload. */

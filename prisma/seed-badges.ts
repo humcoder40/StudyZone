@@ -43,7 +43,7 @@ const BADGES = [
   {
     slug: "unit-clear",
     title: "Unit cleared",
-    description: "Hit SmartScore 80 on every exercise in a unit.",
+    description: "Hit Skill score 80 on every exercise in a unit.",
     ruleKey: "unit_clear",
     iconHint: "trophy",
     sortOrder: 5,

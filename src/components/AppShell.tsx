@@ -3,12 +3,16 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { AnimatePresence, MotionConfig, motion } from "framer-motion";
+import {
+  AnimatePresence,
+  MotionConfig,
+  motion,
+  useReducedMotion,
+} from "framer-motion";
 import { AuthBar, type InitialUser } from "@/components/AuthBar";
 import {
   ArrowRightIcon,
   ChevronLeftIcon,
-  ChevronRightIcon,
   CloseIcon,
   FlameIcon,
   HomeIcon,
@@ -16,9 +20,10 @@ import {
   LogoutIcon,
   MenuIcon,
   PathIcon,
+  TargetIcon,
   TrophyIcon,
 } from "@/components/Icons";
-import { PulseRing } from "@/components/Motion";
+import { EASE_OUT, PulseRing } from "@/components/Motion";
 import { PlayerHudBar, usePlayerHud } from "@/components/PlayerHud";
 import { signOut } from "@/lib/auth-client";
 import { getExerciseDef } from "@/lib/bookExercises";
@@ -72,6 +77,10 @@ function crumbsFor(pathname: string): Crumb[] {
     return [{ label: "English path", href: "/path" }, { label: "Practice" }];
   }
 
+  if (parts[0] === "progress") {
+    return [{ label: "Progress" }];
+  }
+
   return [{ label: "StudyZone", href: "/" }, { label: "Page" }];
 }
 
@@ -89,7 +98,13 @@ const NAV = [
     isActive: (p: string) => p.startsWith("/path") || p.startsWith("/practice"),
   },
   {
-    href: "/#badges",
+    href: "/progress",
+    label: "Progress",
+    Icon: TargetIcon,
+    isActive: (p: string) => p.startsWith("/progress"),
+  },
+  {
+    href: "/progress#badges",
     label: "Badges & XP",
     Icon: TrophyIcon,
     isActive: () => false,
@@ -193,16 +208,22 @@ function ShellChrome({
     };
   }, [drawerOpen]);
 
+  const toggleCollapsed = () => {
+    setAnimateWidth(true);
+    setStored(SIDEBAR_COLLAPSED_KEY, collapsed ? null : "1");
+  };
+
   const sidebarProps = {
     pathname,
     unit,
     hud,
     signedIn,
+    onToggleCollapsed: toggleCollapsed,
   };
 
   return (
     <div className="flex min-h-dvh w-full">
-      {/* Desktop sidebar */}
+      {/* Desktop sidebar — collapse control lives inside the panel */}
       <aside
         className={`sz-forest sticky top-0 z-40 hidden h-dvh shrink-0 border-r border-black/25 lg:block ${
           animateWidth ? "transition-[width] duration-200 ease-out" : ""
@@ -215,22 +236,6 @@ function ShellChrome({
         aria-label="Main navigation"
       >
         <SidebarBody {...sidebarProps} collapsed={collapsed} pillId="nav-pill" />
-        <button
-          type="button"
-          onClick={() => {
-            setAnimateWidth(true);
-            setStored(SIDEBAR_COLLAPSED_KEY, collapsed ? null : "1");
-          }}
-          className="absolute -right-3 top-[3.9rem] flex h-6 w-6 items-center justify-center rounded-full border border-line bg-paper text-ink shadow-[0_2px_6px_rgba(21,36,28,0.25)] transition-transform hover:scale-110"
-          aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-          aria-expanded={!collapsed}
-        >
-          {collapsed ? (
-            <ChevronRightIcon size={14} />
-          ) : (
-            <ChevronLeftIcon size={14} />
-          )}
-        </button>
       </aside>
 
       {/* Mobile drawer */}
@@ -278,7 +283,7 @@ function ShellChrome({
       {/* Main column */}
       <div className="flex min-w-0 flex-1 flex-col">
         <header
-          className="sticky top-0 z-30 flex items-center gap-2 border-b border-line bg-paper/85 px-3 backdrop-blur-md sm:gap-3 sm:px-5 lg:pl-7"
+          className="sticky top-0 z-30 flex items-center gap-2 border-b border-line bg-paper/85 px-3 backdrop-blur-md sm:gap-3 sm:px-5 lg:pl-5"
           style={{ height: "var(--shell-topbar)" }}
         >
           <button
@@ -308,10 +313,11 @@ function ShellChrome({
 
 function TopBarCrumbs({ crumbs }: { crumbs: Crumb[] }) {
   const parent = crumbs.length > 1 ? crumbs[crumbs.length - 2] : null;
+  const reduce = useReducedMotion();
+  const current = crumbs[crumbs.length - 1]?.label ?? "";
 
   return (
     <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5">
-      {/* Mobile: back chevron + current page */}
       {parent?.href ? (
         <Link
           href={parent.href}
@@ -323,36 +329,69 @@ function TopBarCrumbs({ crumbs }: { crumbs: Crumb[] }) {
       ) : null}
 
       <ol className="flex min-w-0 items-center gap-1.5">
-        {crumbs.map((c, i) => {
-          const last = i === crumbs.length - 1;
-          return (
-            <li
-              key={`${c.label}-${i}`}
-              className={`min-w-0 items-center gap-1.5 ${last ? "flex" : "hidden md:flex"}`}
+        {crumbs.slice(0, -1).map((c, i) => (
+          <li
+            key={`${c.label}-${i}`}
+            className="hidden min-w-0 items-center gap-1.5 md:flex"
+          >
+            {i > 0 ? (
+              <span className="text-muted/60" aria-hidden>
+                /
+              </span>
+            ) : null}
+            {c.href ? (
+              <Link
+                href={c.href}
+                className="truncate rounded-md px-1 text-xs font-semibold text-muted hover:text-brand"
+              >
+                {c.label}
+              </Link>
+            ) : (
+              <span className="truncate px-1 text-xs font-semibold text-muted">
+                {c.label}
+              </span>
+            )}
+          </li>
+        ))}
+
+        {crumbs.length > 1 ? (
+          <li className="hidden items-center md:flex" aria-hidden>
+            <span className="text-muted/60">/</span>
+          </li>
+        ) : null}
+
+        <li className="relative min-w-0">
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.span
+              key={current}
+              aria-current="page"
+              className="relative inline-block max-w-[min(52vw,22rem)] truncate px-1 pb-1 font-display text-[1.35rem] font-semibold leading-none tracking-tight text-ink sm:text-[1.45rem]"
+              initial={
+                reduce ? false : { opacity: 0, y: 8, filter: "blur(5px)" }
+              }
+              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+              exit={
+                reduce
+                  ? undefined
+                  : { opacity: 0, y: -6, filter: "blur(4px)" }
+              }
+              transition={{ duration: 0.38, ease: EASE_OUT }}
             >
-              {i > 0 ? (
-                <span className="hidden text-muted/60 md:inline" aria-hidden>
-                  /
-                </span>
-              ) : null}
-              {c.href && !last ? (
-                <Link
-                  href={c.href}
-                  className="truncate rounded-md px-1 text-xs font-semibold text-muted hover:text-brand"
-                >
-                  {c.label}
-                </Link>
-              ) : (
-                <span
-                  aria-current="page"
-                  className="truncate px-1 font-display text-[17px] font-semibold leading-none text-ink"
-                >
-                  {c.label}
-                </span>
-              )}
-            </li>
-          );
-        })}
+              {current}
+              <motion.span
+                aria-hidden
+                className="absolute bottom-0 left-1 h-[3px] w-[calc(100%-0.5rem)] origin-left rounded-full bg-gradient-to-r from-accent via-accent to-accent/20"
+                initial={reduce ? false : { scaleX: 0, opacity: 0 }}
+                animate={{ scaleX: 1, opacity: 1 }}
+                transition={{
+                  duration: 0.45,
+                  delay: reduce ? 0 : 0.12,
+                  ease: EASE_OUT,
+                }}
+              />
+            </motion.span>
+          </AnimatePresence>
+        </li>
       </ol>
     </nav>
   );
@@ -370,6 +409,7 @@ function SidebarBody({
   collapsed,
   pillId,
   onNavigate,
+  onToggleCollapsed,
   showSignOut = false,
 }: {
   pathname: string;
@@ -379,30 +419,55 @@ function SidebarBody({
   collapsed: boolean;
   pillId: string;
   onNavigate?: () => void;
+  onToggleCollapsed?: () => void;
   showSignOut?: boolean;
 }) {
   const router = useRouter();
 
   return (
     <div className="flex h-full flex-col gap-3 overflow-y-auto overflow-x-hidden px-3 pb-3 pt-3">
-      <Link
-        href="/"
-        onClick={onNavigate}
-        className={`flex h-10 items-center gap-2.5 rounded-xl ${collapsed ? "justify-center" : "px-1"}`}
-        aria-label="StudyZone home"
-      >
-        <LogoMark size={34} />
-        {!collapsed ? (
-          <span className="min-w-0 leading-none">
-            <span className="block font-display text-[1.35rem] font-semibold tracking-tight text-white">
-              StudyZone
+      {collapsed && onToggleCollapsed ? (
+        <button
+          type="button"
+          onClick={onToggleCollapsed}
+          className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 text-white hover:bg-white/20"
+          aria-label="Show sidebar"
+          title="Show sidebar"
+        >
+          <MenuIcon size={18} />
+        </button>
+      ) : (
+        <div className="flex h-10 items-center justify-between gap-1">
+          <Link
+            href="/"
+            onClick={onNavigate}
+            className="flex min-w-0 items-center gap-2.5 rounded-xl px-1"
+            aria-label="StudyZone home"
+          >
+            <LogoMark size={34} />
+            <span className="min-w-0 leading-none">
+              <span className="block font-display text-[1.35rem] font-semibold tracking-tight text-white">
+                StudyZone
+              </span>
+              <span className="mt-1 block text-[9px] font-bold uppercase tracking-[0.18em] text-white/55">
+                Class 10 · English
+              </span>
             </span>
-            <span className="mt-1 block text-[9px] font-bold uppercase tracking-[0.18em] text-white/55">
-              Class 10 · English
-            </span>
-          </span>
-        ) : null}
-      </Link>
+          </Link>
+
+          {onToggleCollapsed ? (
+            <button
+              type="button"
+              onClick={onToggleCollapsed}
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-white/70 hover:bg-white/10 hover:text-white"
+              aria-label="Hide sidebar"
+              title="Hide sidebar"
+            >
+              <ChevronLeftIcon size={16} />
+            </button>
+          ) : null}
+        </div>
+      )}
 
       <nav className="mt-1 grid gap-1" aria-label="Sections">
         {NAV.map(({ href, label, Icon, isActive }) => {
@@ -588,7 +653,7 @@ function SidebarXp({
       <div className="glass-night rounded-2xl p-3">
         <p className="sz-eyebrow text-accent">XP · streaks · badges</p>
         <p className="mt-1.5 text-xs leading-relaxed text-night-muted">
-          Make a free student account to save SmartScore and earn XP.
+          Make a free student account to save Skill score and earn XP.
         </p>
         <Link
           href={href}
@@ -615,7 +680,7 @@ function SidebarXp({
   if (collapsed) {
     return (
       <Link
-        href="/#badges"
+        href="/progress#badges"
         title={`Level ${hud.level} · ${hud.xp} XP`}
         aria-label={`Level ${hud.level}, ${hud.xp} XP. View badges`}
         className="glass-night mx-auto flex h-11 w-11 flex-col items-center justify-center rounded-2xl leading-none"
@@ -632,7 +697,7 @@ function SidebarXp({
 
   return (
     <Link
-      href="/#badges"
+      href="/progress#badges"
       onClick={onNavigate}
       className="glass-night group block rounded-2xl p-3"
     >
