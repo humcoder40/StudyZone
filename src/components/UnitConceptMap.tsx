@@ -20,7 +20,7 @@ export function UnitConceptMap({
   const available = new Set(availableKeys);
 
   return (
-    <section className="mt-6">
+    <section className="sz-surface rounded-[1.5rem] p-4 sm:p-5">
       <div className="mb-3">
         <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-brand">
           Chapter map
@@ -59,7 +59,7 @@ export function UnitConceptMap({
             return (
               <div
                 key={`${c.label}-${c.opens}`}
-                className="rounded-[1.25rem] border border-line bg-card/70 px-4 py-4 opacity-60"
+                className="rounded-2xl border border-line bg-paper-2/70 px-3.5 py-3 opacity-60"
               >
                 {inner}
               </div>
@@ -70,7 +70,7 @@ export function UnitConceptMap({
             <Link
               key={`${c.label}-${c.opens}`}
               href={`/path/${unitNumber}/${c.opens}`}
-              className="rounded-[1.25rem] border border-line bg-card px-4 py-4 shadow-[var(--shadow)] transition hover:-translate-y-0.5 hover:border-brand/35"
+              className="rounded-2xl border border-line bg-paper px-3.5 py-3 shadow-[0_3px_0_rgba(21,36,28,0.08)] transition hover:-translate-y-0.5 hover:border-brand/45"
             >
               {inner}
             </Link>

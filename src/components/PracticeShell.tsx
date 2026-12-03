@@ -1,38 +1,48 @@
 import Link from "next/link";
-import { AuthBar } from "@/components/AuthBar";
+import type { ReactNode } from "react";
 
+/**
+ * Page frame for practice screens. The app chrome (sidebar, top bar, XP HUD)
+ * comes from AppShell in the root layout — this only lays out the content.
+ */
 export function PracticeShell({
   eyebrow,
   title,
+  backHref,
+  backLabel,
   children,
-  initialUser = null,
 }: {
   eyebrow: string;
   title: string;
-  children: React.ReactNode;
-  initialUser?: { name?: string | null; email?: string | null } | null;
+  /** Optional "Learn" link shown beside the title. */
+  backHref?: string;
+  backLabel?: string;
+  children: ReactNode;
 }) {
   return (
-    <main className="mx-auto w-full max-w-3xl flex-1 px-5 py-8 sm:px-8 sm:py-12">
-      <div className="mb-8 flex items-start justify-between gap-4">
-        <Link
-          href="/path"
-          className="inline-flex text-sm font-semibold text-brand hover:underline"
-        >
-          ← English path
-        </Link>
-        <AuthBar initialUser={initialUser} />
-      </div>
-      <p className="text-xs font-semibold tracking-[0.16em] text-muted uppercase">
-        {eyebrow}
-      </p>
-      <h1
-        className="mt-2 text-3xl text-ink sm:text-4xl"
-        style={{ fontFamily: "var(--font-fraunces), serif" }}
-      >
-        {title}
-      </h1>
-      <div className="mt-8">{children}</div>
-    </main>
+    <div className="mx-auto w-full max-w-3xl">
+      <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+        <div className="min-w-0">
+          <p className="sz-eyebrow text-brand">{eyebrow}</p>
+          <h1 className="mt-1 font-display text-3xl font-semibold leading-tight text-ink sm:text-4xl">
+            {title}
+          </h1>
+        </div>
+        {backHref ? (
+          <ol className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide">
+            <li className="rounded-full border border-line bg-paper px-3 py-1.5 text-muted">
+              <Link href={backHref} className="hover:text-brand">
+                {backLabel ?? "1 · Learn"}
+              </Link>
+            </li>
+            <li aria-hidden className="h-0.5 w-4 rounded-full bg-line" />
+            <li className="rounded-full bg-brand px-3 py-1.5 text-white">
+              2 · Practise
+            </li>
+          </ol>
+        ) : null}
+      </header>
+      <div className="mt-5">{children}</div>
+    </div>
   );
 }

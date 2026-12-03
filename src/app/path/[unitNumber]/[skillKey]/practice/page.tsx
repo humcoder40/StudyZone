@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
+import { ShellContinueUnit } from "@/components/AppShell";
 import { PracticeShell } from "@/components/PracticeShell";
 import { SkillPractice } from "@/components/SkillPractice";
 import { AiAnswerPanel } from "@/components/AiAnswerPanel";
@@ -34,29 +35,26 @@ export default async function SkillPracticePage({
 
   const session = await auth.api.getSession({ headers: await headers() });
   const userId = session?.user?.id as string | undefined;
-  const initialUser = session?.user
-    ? { name: session.user.name, email: session.user.email }
-    : null;
 
   const questions = await getQuestionsForSkill({ unitId: unit.id, skill });
   const learnHref = `/path/${unit.number}/${skill.key}`;
+  const eyebrow = `Unit ${unit.number} · ${skill.bookLabel}`;
+  const shellUnit = (
+    <ShellContinueUnit unit={{ number: unit.number, title: unit.title }} />
+  );
 
   if (questions.length === 0) {
     return (
-      <PracticeShell
-        eyebrow={`Unit ${unit.number}`}
-        title={skill.title}
-        initialUser={initialUser}
-      >
-        <p className="mb-4 text-sm leading-relaxed text-muted">
-          No book exercises are loaded for this skill yet.
-        </p>
-        <Link
-          href={learnHref}
-          className="text-sm font-semibold text-brand hover:underline"
-        >
-          ← Back to Learn
-        </Link>
+      <PracticeShell eyebrow={eyebrow} title={skill.title} backHref={learnHref}>
+        {shellUnit}
+        <div className="sz-surface rounded-[1.5rem] p-5">
+          <p className="text-sm leading-relaxed text-muted">
+            No book exercises are loaded for this skill yet.
+          </p>
+          <Link href={learnHref} className="sz-btn sz-btn-ghost mt-4">
+            ← Back to Learn
+          </Link>
+        </div>
       </PracticeShell>
     );
   }
@@ -72,15 +70,12 @@ export default async function SkillPracticePage({
       : { smartScore: 0 };
 
     return (
-      <PracticeShell
-        eyebrow={`Unit ${unit.number}`}
-        title={skill.title}
-        initialUser={initialUser}
-      >
+      <PracticeShell eyebrow={eyebrow} title={skill.title} backHref={learnHref}>
+        {shellUnit}
         <p className="mb-4 text-sm leading-relaxed text-muted">
           Answer carefully — aim for a SmartScore of{" "}
-          <strong>{SMART_SCORE_TARGET}</strong>. Wrong answers still teach you
-          with a short explanation.
+          <strong className="text-ink">{SMART_SCORE_TARGET}</strong>. Wrong
+          answers still teach you with a short explanation.
         </p>
         <SkillPractice
           set={set}
@@ -97,20 +92,18 @@ export default async function SkillPracticePage({
 
   const shorts = buildShortQuestionsFromQuestions({ questions });
   return (
-    <PracticeShell
-      eyebrow={`Unit ${unit.number}`}
-      title={skill.title}
-      initialUser={initialUser}
-    >
+    <PracticeShell eyebrow={eyebrow} title={skill.title} backHref={learnHref}>
+      {shellUnit}
       <p className="mb-4 text-sm leading-relaxed text-muted">
         These prompts come from your textbook. Type your answer, open the model
         key, or get feedback on your writing.
       </p>
-      <div className="grid gap-5">
-        {shorts.map((q) => (
+      <div className="grid grid-cols-1 gap-4">
+        {shorts.map((q, i) => (
           <AiAnswerPanel
             key={q.id}
             kind="short"
+            index={i + 1}
             questionId={q.id}
             prompt={q.prompt}
             modelAnswer={q.modelAnswer}
@@ -118,10 +111,7 @@ export default async function SkillPracticePage({
           />
         ))}
       </div>
-      <Link
-        href={learnHref}
-        className="mt-6 inline-block text-sm font-semibold text-brand hover:underline"
-      >
+      <Link href={learnHref} className="sz-btn sz-btn-ghost mt-6">
         ← Back to Learn
       </Link>
     </PracticeShell>

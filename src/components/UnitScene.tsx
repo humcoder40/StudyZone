@@ -19,7 +19,7 @@ export function UnitScene({
       initial={reduce ? false : { opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.45 }}
-      className="relative mt-6 overflow-hidden rounded-[1.75rem] border border-line shadow-[var(--shadow)]"
+      className="relative overflow-hidden rounded-[1.5rem] border border-brand-ink/20 shadow-[var(--shadow)]"
     >
       <div
         className="absolute inset-0"

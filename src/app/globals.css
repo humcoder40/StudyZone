@@ -1,31 +1,71 @@
 @import "tailwindcss";
 
+/* ------------------------------------------------------------------
+   StudyZone design tokens
+   Editorial Forest (cream / ink / forest / gold) for the whole app,
+   Glass Night reserved for XP + celebration moments.
+------------------------------------------------------------------- */
 :root {
-  --bg: #f3f7f4;
-  --bg-deep: #e5efe8;
-  --ink: #1a2e24;
-  --muted: #5c7266;
+  /* Paper */
+  --bg: #efe7d3;
+  --bg-deep: #e2d8bf;
+  --paper: #fcf8ee;
+  --paper-2: #f6efdd;
+
+  /* Ink */
+  --ink: #15241c;
+  --muted: #55675c;
+
+  /* Forest */
   --brand: #0f6b4c;
-  --brand-soft: #d8f0e4;
+  --brand-deep: #0a4a35;
+  --brand-ink: #062f22;
+  --brand-soft: #d3eadc;
+
+  /* Gold */
   --accent: #e8a017;
-  --accent-soft: #fff3d6;
+  --accent-deep: #b47705;
+  --accent-soft: #fbe9bd;
+
+  /* Feedback */
   --ok: #1b7a45;
-  --ok-soft: #d9f5e4;
+  --ok-soft: #d6f3e1;
   --bad: #b42318;
-  --bad-soft: #fde8e6;
-  --card: rgba(255, 255, 255, 0.82);
-  --line: rgba(26, 46, 36, 0.1);
-  --shadow: 0 18px 50px rgba(15, 55, 38, 0.1);
+  --bad-soft: #fde5e2;
+
+  /* Surfaces */
+  --card: rgba(252, 248, 238, 0.94);
+  --line: rgba(21, 36, 28, 0.14);
+  --shadow: 0 1px 0 rgba(255, 255, 255, 0.7) inset,
+    0 2px 0 rgba(21, 36, 28, 0.05), 0 12px 28px rgba(21, 36, 28, 0.09);
+  --shadow-pop: 0 18px 44px rgba(10, 74, 53, 0.22);
+
+  /* Glass Night (XP / celebration only) */
+  --night: #0a1913;
+  --night-2: #123125;
+  --night-ink: #f4efe1;
+  --night-muted: rgba(244, 239, 225, 0.66);
+  --night-line: rgba(244, 239, 225, 0.14);
+
+  /* Shell metrics */
+  --shell-sidebar: 15.5rem;
+  --shell-sidebar-collapsed: 4.5rem;
+  --shell-topbar: 3.5rem;
 }
 
 @theme inline {
   --color-bg: var(--bg);
   --color-bg-deep: var(--bg-deep);
+  --color-paper: var(--paper);
+  --color-paper-2: var(--paper-2);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-brand: var(--brand);
+  --color-brand-deep: var(--brand-deep);
+  --color-brand-ink: var(--brand-ink);
   --color-brand-soft: var(--brand-soft);
   --color-accent: var(--accent);
+  --color-accent-deep: var(--accent-deep);
   --color-accent-soft: var(--accent-soft);
   --color-ok: var(--ok);
   --color-ok-soft: var(--ok-soft);
@@ -33,6 +73,11 @@
   --color-bad-soft: var(--bad-soft);
   --color-card: var(--card);
   --color-line: var(--line);
+  --color-night: var(--night);
+  --color-night-2: var(--night-2);
+  --color-night-ink: var(--night-ink);
+  --color-night-muted: var(--night-muted);
+  --color-night-line: var(--night-line);
   --font-sans: var(--font-sora);
   --font-display: var(--font-fraunces);
   --font-urdu: var(--font-nastaliq);
@@ -44,6 +89,7 @@
 
 html {
   scroll-behavior: smooth;
+  background: var(--bg);
 }
 
 body {
@@ -51,20 +97,26 @@ body {
   min-height: 100%;
   color: var(--ink);
   font-family: var(--font-sora), system-ui, sans-serif;
-  background:
-    radial-gradient(1200px 600px at 10% -10%, #dff3e8 0%, transparent 55%),
-    radial-gradient(900px 500px at 100% 0%, #ffe9b8 0%, transparent 45%),
-    linear-gradient(180deg, #f7fbf8 0%, #eef5f0 100%);
+  background: var(--bg);
 }
 
+/* Fixed paper layer: forest + gold glows over a ruled dot grid. */
 body::before {
   content: "";
   position: fixed;
   inset: 0;
   pointer-events: none;
-  opacity: 0.35;
-  background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%230f6b4c' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
   z-index: 0;
+  background-image:
+    radial-gradient(820px 460px at 0% 0%, rgba(15, 107, 76, 0.16), transparent 62%),
+    radial-gradient(680px 420px at 100% 0%, rgba(232, 160, 23, 0.2), transparent 58%),
+    radial-gradient(760px 520px at 100% 100%, rgba(15, 107, 76, 0.1), transparent 60%),
+    radial-gradient(rgba(21, 36, 28, 0.11) 1px, transparent 1.3px);
+  background-size:
+    auto,
+    auto,
+    auto,
+    18px 18px;
 }
 
 .urdu {
@@ -74,7 +126,145 @@ body::before {
   text-align: right;
 }
 
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--accent-deep);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--accent-soft);
+    color: var(--ink);
+  }
+}
+
+@layer components {
+  /* Paper card used across dashboard / path / practice. */
+  .sz-surface {
+    border: 1px solid var(--line);
+    background: var(--card);
+    box-shadow: var(--shadow);
+  }
+
+  /* Chunky, pressable buttons — the playful part of the brand. */
+  .sz-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 1rem;
+    padding: 0.7rem 1.15rem;
+    font-size: 0.875rem;
+    font-weight: 700;
+    line-height: 1.1;
+    cursor: pointer;
+    user-select: none;
+    transition:
+      transform 120ms ease,
+      box-shadow 120ms ease,
+      filter 120ms ease;
+  }
+
+  .sz-btn:disabled,
+  .sz-btn[aria-disabled="true"] {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  .sz-btn-primary {
+    background: var(--brand);
+    color: #fff;
+    box-shadow: 0 4px 0 var(--brand-ink);
+  }
+
+  .sz-btn-gold {
+    background: var(--accent);
+    color: var(--ink);
+    box-shadow: 0 4px 0 var(--accent-deep);
+  }
+
+  .sz-btn-ghost {
+    background: var(--paper);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    box-shadow: 0 3px 0 rgba(21, 36, 28, 0.14);
+  }
+
+  .sz-btn:not(:disabled):not([aria-disabled="true"]):hover {
+    filter: brightness(1.05);
+    transform: translateY(-1px);
+  }
+
+  .sz-btn:not(:disabled):not([aria-disabled="true"]):active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 rgba(21, 36, 28, 0.25);
+  }
+
+  .sz-input {
+    width: 100%;
+    border-radius: 0.9rem;
+    border: 1.5px solid var(--line);
+    background: #fffdf6;
+    padding: 0.7rem 0.9rem;
+    font-size: 0.9rem;
+    color: var(--ink);
+    outline: none;
+    transition:
+      border-color 120ms ease,
+      box-shadow 120ms ease;
+  }
+
+  .sz-input:focus {
+    border-color: var(--brand);
+    box-shadow: 0 0 0 3px rgba(15, 107, 76, 0.18);
+  }
+
+  .sz-eyebrow {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  /* Forest panel: sidebar, hero cards, continue cards. */
+  .sz-forest {
+    color: #fff;
+    background:
+      radial-gradient(420px 260px at 100% 0%, rgba(232, 160, 23, 0.26), transparent 62%),
+      radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1.3px),
+      linear-gradient(150deg, var(--brand) 0%, var(--brand-deep) 55%, var(--brand-ink) 100%);
+    background-size:
+      auto,
+      16px 16px,
+      auto;
+  }
+
+  /* Glass Night: XP, streak and celebration moments only. */
+  .glass-night {
+    color: var(--night-ink);
+    border: 1px solid var(--night-line);
+    background:
+      radial-gradient(320px 200px at 12% 0%, rgba(232, 160, 23, 0.24), transparent 65%),
+      radial-gradient(360px 240px at 100% 100%, rgba(31, 163, 115, 0.3), transparent 62%),
+      linear-gradient(160deg, rgba(18, 49, 37, 0.94), rgba(10, 25, 19, 0.96));
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.1) inset,
+      0 20px 48px rgba(6, 20, 14, 0.38);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    backdrop-filter: blur(14px) saturate(140%);
+  }
+
+  .glass-night-tile {
+    border: 1px solid var(--night-line);
+    background: rgba(255, 255, 255, 0.07);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
   *,
   *::before,
   *::after {

@@ -2,6 +2,9 @@
 
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
+import { ArrowRightIcon, StarIcon } from "@/components/Icons";
+import { PulseRing, Reveal, SPRING_POP } from "@/components/Motion";
+import { SMART_SCORE_TARGET } from "@/lib/smartScore";
 
 export type PathUnit = {
   id: string;
@@ -13,9 +16,9 @@ export type PathUnit = {
   progress: number;
 };
 
-type NodeState = "cleared" | "current" | "started" | "next" | "locked";
+export type NodeState = "cleared" | "current" | "started" | "next" | "locked";
 
-function nodeState(
+export function nodeState(
   unit: PathUnit,
   index: number,
   units: PathUnit[],
@@ -29,7 +32,15 @@ function nodeState(
   return "locked";
 }
 
-function ProgressRing({
+export function pickContinueUnit(units: PathUnit[]): PathUnit | null {
+  return (
+    units.find((u) => !u.cleared && u.progress > 0) ??
+    units.find((u) => !u.cleared) ??
+    null
+  );
+}
+
+export function ProgressRing({
   progress,
   size,
   stroke = 5,
@@ -84,188 +95,229 @@ export function UnitPath({
   bookTitle: string;
 }) {
   const reduce = useReducedMotion();
-  const continueUnit =
-    units.find((u) => !u.cleared && u.progress > 0) ??
-    units.find((u) => !u.cleared) ??
-    null;
+  const continueUnit = pickContinueUnit(units);
   const clearedCount = units.filter((u) => u.cleared).length;
+  const starCount = units.reduce((n, u) => n + (u.cleared ? u.stars : 0), 0);
+  const overall =
+    units.length > 0
+      ? Math.round(
+          units.reduce((s, u) => s + (u.cleared ? 100 : u.progress), 0) /
+            units.length,
+        )
+      : 0;
+
+  const states = units.map((u, i) =>
+    nodeState(u, i, units, continueUnit?.id ?? null),
+  );
 
   return (
-    <div>
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="text-sm text-muted">{bookTitle}</p>
-          <p
-            className="mt-1 text-xl font-semibold text-ink sm:text-2xl"
-            style={{ fontFamily: "var(--font-fraunces), serif" }}
-          >
-            Climb the path
-          </p>
-        </div>
-        <p className="text-xs font-semibold uppercase tracking-wide text-muted">
-          {clearedCount} / {units.length} cleared
-        </p>
-      </div>
-
-      {continueUnit ? (
-        <Link
-          href={`/path/${continueUnit.number}`}
-          className="group relative mt-6 block overflow-hidden rounded-[1.75rem] border border-brand/30 bg-gradient-to-br from-brand to-[#0a4d38] p-5 text-white shadow-[var(--shadow)] transition hover:brightness-[1.03] sm:p-6"
-        >
-          <div className="flex items-center gap-4 sm:gap-5">
-            <div className="relative h-[4.5rem] w-[4.5rem] shrink-0">
-              <ProgressRing
-                progress={continueUnit.cleared ? 100 : continueUnit.progress}
-                size={72}
-                stroke={6}
-                trackClass="stroke-white/25"
-                fillClass="stroke-accent"
-              />
-              <div className="absolute inset-2 flex items-center justify-center rounded-full bg-white/15 text-xl font-bold">
-                {continueUnit.cleared ? "★" : continueUnit.number}
+    <div className="space-y-3">
+      <Reveal>
+        <div className="sz-surface flex flex-wrap items-center gap-3 rounded-[1.25rem] px-4 py-3 sm:gap-4 sm:px-5">
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="font-display text-lg font-semibold text-ink sm:text-xl">
+                Unit timeline
+              </p>
+              <span className="rounded-full bg-brand-soft px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-brand">
+                {clearedCount}/{units.length} cleared
+              </span>
+              <span className="text-xs text-muted">{bookTitle}</span>
+            </div>
+            <div className="mt-2 flex items-center gap-3">
+              <div className="h-2.5 min-w-0 flex-1 overflow-hidden rounded-full bg-bg-deep">
+                <motion.div
+                  className="h-full origin-left rounded-full bg-gradient-to-r from-brand via-[#2aa37a] to-accent"
+                  initial={reduce ? false : { scaleX: 0 }}
+                  animate={{ scaleX: Math.max(0.02, overall / 100) }}
+                  transition={{ duration: 0.7, ease: "easeOut" }}
+                />
               </div>
-            </div>
-            <div className="min-w-0 flex-1">
-              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-accent">
-                {continueUnit.progress > 0 ? "Continue" : "Start here"}
-              </p>
-              <p className="mt-1 truncate text-lg font-semibold sm:text-xl">
-                Unit {continueUnit.number} · {continueUnit.title}
-              </p>
-              <p className="mt-1 text-sm text-white/75">
-                {continueUnit.progress > 0
-                  ? `${continueUnit.progress}% along this unit — pick up where you left off`
-                  : "Learn the key ideas, then practise to SmartScore 80"}
+              <p className="shrink-0 text-xs font-extrabold text-brand">
+                {overall}%
               </p>
             </div>
-            <span className="hidden shrink-0 rounded-2xl bg-white px-4 py-3 text-sm font-bold text-brand transition group-hover:translate-x-0.5 sm:inline-flex">
-              Open →
-            </span>
           </div>
-        </Link>
-      ) : (
-        <div className="mt-6 rounded-[1.5rem] border border-accent/40 bg-accent/20 px-5 py-4 text-sm font-semibold text-ink">
-          Path complete — every unit cleared. Review any unit below.
+          <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold text-muted">
+            <span className="rounded-xl bg-paper-2 px-2.5 py-1.5 text-ink">
+              {starCount}★
+            </span>
+            <span className="rounded-xl bg-paper-2 px-2.5 py-1.5">
+              Goal {SMART_SCORE_TARGET}
+            </span>
+            {continueUnit ? (
+              <Link
+                href={`/path/${continueUnit.number}`}
+                className="sz-btn sz-btn-gold !px-3 !py-2 text-xs shadow-[0_3px_0_var(--accent-deep)]"
+              >
+                Jump to Unit {continueUnit.number}
+                <ArrowRightIcon size={14} />
+              </Link>
+            ) : null}
+          </div>
         </div>
-      )}
+      </Reveal>
 
-      <div className="relative mt-10 pb-4">
-        {/* soft trail behind nodes */}
-        <div
-          className="pointer-events-none absolute inset-x-0 top-8 bottom-8 mx-auto w-[3px] rounded-full bg-gradient-to-b from-brand/50 via-line to-line"
-          aria-hidden
-        />
+      <div className="sz-surface rounded-[1.5rem] p-3 sm:p-4">
+        <ol className="relative space-y-0">
+          {/* straight spine */}
+          <div
+            className="pointer-events-none absolute bottom-6 top-6 left-[1.85rem] w-1 rounded-full bg-gradient-to-b from-brand via-brand/40 to-line sm:left-[2.1rem]"
+            aria-hidden
+          />
 
-        <ol className="relative space-y-2">
           {units.map((u, i) => {
-            const state = nodeState(u, i, units, continueUnit?.id ?? null);
-            const side = i % 2 === 0 ? "left" : "right";
+            const state = states[i]!;
             const isCurrent = state === "current";
-            const ringSize = isCurrent ? 88 : 72;
+            const pct = u.cleared ? 100 : u.progress;
 
             return (
               <motion.li
                 key={u.id}
-                initial={false}
-                animate={
-                  reduce
-                    ? undefined
-                    : { opacity: [0.85, 1], y: [10, 0] }
-                }
-                transition={{ delay: reduce ? 0 : i * 0.04, duration: 0.35 }}
-                className={`relative flex items-center ${
-                  side === "left" ? "justify-start pr-6" : "justify-end pl-6"
-                }`}
+                initial={reduce ? false : { opacity: 0, x: -12 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{
+                  ...SPRING_POP,
+                  delay: reduce ? 0 : Math.min(i * 0.05, 0.45),
+                }}
+                className="relative"
               >
                 <Link
                   href={`/path/${u.number}`}
-                  className={`group relative flex max-w-[min(100%,22rem)] items-center gap-3 rounded-[1.5rem] border bg-card/95 p-3 shadow-[var(--shadow)] backdrop-blur-sm transition hover:-translate-y-0.5 sm:gap-4 sm:p-3.5 ${
-                    side === "right" ? "flex-row-reverse text-right" : ""
-                  } ${
+                  className={`group relative mb-2.5 flex gap-3 rounded-[1.35rem] border-2 bg-paper p-3 pr-3.5 transition-[transform,border-color,box-shadow] duration-200 sm:gap-4 sm:p-3.5 ${
                     isCurrent
-                      ? "border-brand/40 ring-2 ring-brand/20"
+                      ? "border-brand/55 shadow-[0_8px_28px_rgba(15,107,76,0.14)] ring-2 ring-brand/15"
                       : state === "cleared"
-                        ? "border-accent/50"
-                        : state === "locked"
-                          ? "border-line opacity-70"
-                          : "border-line"
-                  }`}
+                        ? "border-accent/45 hover:border-accent/70"
+                        : "border-line hover:border-brand/35"
+                  } ${state === "locked" ? "opacity-85" : ""} hover:-translate-y-0.5`}
                 >
-                  <div
-                    className="relative shrink-0"
-                    style={{ width: ringSize, height: ringSize }}
-                  >
-                    {isCurrent && !reduce ? (
-                      <motion.span
-                        className="absolute inset-0 rounded-full border-2 border-brand/35"
-                        animate={{ scale: [1, 1.14, 1], opacity: [0.55, 0, 0.55] }}
-                        transition={{
-                          duration: 2.2,
-                          repeat: Infinity,
-                          ease: "easeOut",
-                        }}
-                        aria-hidden
-                      />
-                    ) : null}
-                    <ProgressRing
-                      progress={u.cleared ? 100 : u.progress}
-                      size={ringSize}
-                      stroke={isCurrent ? 6 : 5}
-                      trackClass={
-                        state === "cleared"
-                          ? "stroke-accent/35"
-                          : "stroke-line"
-                      }
-                      fillClass={
-                        state === "cleared"
-                          ? "stroke-accent"
-                          : isCurrent || state === "started"
-                            ? "stroke-brand"
-                            : "stroke-muted"
-                      }
-                    />
+                  {/* node */}
+                  <div className="relative z-10 shrink-0">
                     <div
-                      className={`absolute inset-[8px] flex items-center justify-center rounded-full text-base font-bold sm:text-lg ${
-                        state === "cleared"
-                          ? "bg-accent text-ink"
-                          : isCurrent
-                            ? "bg-brand text-white"
-                            : state === "started"
-                              ? "bg-brand-soft text-brand"
-                              : "bg-bg-deep text-muted"
-                      }`}
+                      className={`relative flex h-14 w-14 items-center justify-center sm:h-[3.75rem] sm:w-[3.75rem]`}
                     >
-                      {state === "cleared" ? "★" : u.number}
+                      {isCurrent && !reduce ? (
+                        <PulseRing className="rounded-full border-[3px] border-brand/40" />
+                      ) : null}
+                      <ProgressRing
+                        progress={pct}
+                        size={60}
+                        stroke={isCurrent ? 5 : 4}
+                        trackClass={
+                          state === "cleared"
+                            ? "stroke-accent/30"
+                            : "stroke-ink/10"
+                        }
+                        fillClass={
+                          state === "cleared"
+                            ? "stroke-accent-deep"
+                            : "stroke-brand"
+                        }
+                      />
+                      <motion.span
+                        className={`absolute inset-[7px] flex items-center justify-center rounded-full text-base font-extrabold sm:text-lg ${
+                          state === "cleared"
+                            ? "bg-accent text-ink shadow-[0_3px_0_var(--accent-deep)]"
+                            : isCurrent
+                              ? "bg-brand text-white shadow-[0_3px_0_var(--brand-ink)]"
+                              : state === "started"
+                                ? "bg-brand-soft text-brand"
+                                : "bg-bg-deep text-muted"
+                        }`}
+                        animate={
+                          isCurrent && !reduce
+                            ? { scale: [1, 1.05, 1] }
+                            : undefined
+                        }
+                        transition={{
+                          duration: 2,
+                          repeat: Infinity,
+                          ease: "easeInOut",
+                        }}
+                      >
+                        {state === "cleared" ? (
+                          <StarIcon
+                            size={20}
+                            fill="currentColor"
+                            strokeWidth={1.5}
+                          />
+                        ) : (
+                          u.number
+                        )}
+                      </motion.span>
                     </div>
                   </div>
 
+                  {/* body — fills width */}
                   <div className="min-w-0 flex-1 py-0.5">
-                    {isCurrent ? (
-                      <span className="mb-1 inline-block rounded-full bg-brand px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
-                        {u.progress > 0 ? "Continue" : "Start"}
-                      </span>
-                    ) : state === "cleared" ? (
-                      <span className="mb-1 inline-block text-[10px] font-bold uppercase tracking-wide text-accent">
-                        Cleared · {u.stars}★
-                      </span>
-                    ) : (
-                      <span className="mb-1 inline-block text-[10px] font-bold uppercase tracking-wide text-muted">
-                        Unit {u.number}
-                      </span>
-                    )}
-                    <p className="text-sm font-semibold leading-snug text-ink sm:text-base">
+                    <div className="flex flex-wrap items-center gap-2">
+                      {isCurrent ? (
+                        <span className="rounded-full bg-brand px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-white">
+                          {u.progress > 0 ? "Continue" : "Start here"}
+                        </span>
+                      ) : state === "cleared" ? (
+                        <span className="text-[10px] font-extrabold uppercase tracking-wide text-accent-deep">
+                          Cleared · {u.stars}★
+                        </span>
+                      ) : (
+                        <span className="text-[10px] font-extrabold uppercase tracking-wide text-muted">
+                          Unit {u.number}
+                        </span>
+                      )}
+                      {isCurrent ? (
+                        <motion.span
+                          className="rounded-md bg-[#ff4b4b] px-1.5 py-0.5 text-[10px] font-extrabold uppercase text-white shadow-[0_2px_0_#c53030]"
+                          animate={reduce ? undefined : { y: [0, -2, 0] }}
+                          transition={{
+                            duration: 1.4,
+                            repeat: Infinity,
+                            ease: "easeInOut",
+                          }}
+                        >
+                          Go
+                        </motion.span>
+                      ) : null}
+                    </div>
+
+                    <p className="mt-1 font-display text-base font-semibold leading-snug text-ink sm:text-lg">
                       {u.title}
                     </p>
-                    <p className="mt-0.5 text-xs text-muted">
-                      {state === "cleared"
-                        ? "Review anytime"
-                        : u.progress > 0
-                          ? `${u.progress}% path progress`
-                          : state === "locked"
-                            ? "Open when ready"
-                            : "Not started"}
-                    </p>
+
+                    <div className="mt-2.5 flex items-center gap-3">
+                      <div className="h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-bg-deep">
+                        <motion.div
+                          className={`h-full origin-left rounded-full ${
+                            state === "cleared"
+                              ? "bg-accent"
+                              : "bg-gradient-to-r from-brand to-[#2aa37a]"
+                          }`}
+                          initial={reduce ? false : { scaleX: 0 }}
+                          whileInView={{ scaleX: Math.max(0.02, pct / 100) }}
+                          viewport={{ once: true, amount: 0.4 }}
+                          transition={{
+                            duration: 0.55,
+                            ease: "easeOut",
+                            delay: reduce ? 0 : 0.05 * i,
+                          }}
+                        />
+                      </div>
+                      <span className="shrink-0 text-[11px] font-extrabold text-muted">
+                        {pct}%
+                      </span>
+                    </div>
                   </div>
+
+                  <span
+                    className={`hidden shrink-0 self-center rounded-xl px-3 py-2 text-xs font-extrabold transition-transform group-hover:translate-x-0.5 sm:inline-flex sm:items-center sm:gap-1 ${
+                      isCurrent
+                        ? "bg-accent text-ink"
+                        : "bg-brand-soft text-brand"
+                    }`}
+                  >
+                    Open
+                    <ArrowRightIcon size={14} />
+                  </span>
                 </Link>
               </motion.li>
             );

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
+import { ShellContinueUnit } from "@/components/AppShell";
 import { auth } from "@/lib/auth";
 import {
   getUnitByNumber,
@@ -74,29 +75,44 @@ export default async function SkillLearnPage({
   if (!custom) notFound();
 
   return (
-    <main className="mx-auto w-full max-w-3xl px-5 py-10 sm:px-8 sm:py-14">
-      <Link
-        href={learnBackHref}
-        className="text-sm font-semibold text-brand hover:underline"
-      >
-        ← Back to Unit {unit.number}
-      </Link>
+    <div className="mx-auto w-full max-w-4xl">
+      <ShellContinueUnit unit={{ number: unit.number, title: unit.title }} />
 
-      <p className="mt-5 text-xs font-semibold uppercase tracking-[0.16em] text-brand">
-        Learn · {skill.bookLabel}
-      </p>
-      <h1
-        className="mt-2 text-3xl font-semibold text-ink sm:text-5xl"
-        style={{ fontFamily: "var(--font-fraunces), serif" }}
-      >
-        {skill.title}
-      </h1>
-      <p className="mt-2 text-sm text-muted">
-        Unit {unit.number} · {unit.title}
-        {teachPack.focus ? ` · ${teachPack.focus}` : ""}
-      </p>
+      <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+        <div className="min-w-0">
+          <p className="sz-eyebrow text-brand">Learn · {skill.bookLabel}</p>
+          <h1 className="mt-1 font-display text-3xl font-semibold leading-tight text-ink sm:text-4xl">
+            {skill.title}
+          </h1>
+          <p className="mt-1.5 text-sm text-muted">
+            <Link
+              href={learnBackHref}
+              className="font-semibold text-brand hover:underline"
+            >
+              Unit {unit.number}
+            </Link>{" "}
+            · {unit.title}
+            {teachPack.focus ? ` · ${teachPack.focus}` : ""}
+          </p>
+        </div>
+        <ol className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide">
+          <li className="rounded-full bg-brand px-3 py-1.5 text-white">
+            1 · Learn
+          </li>
+          <li aria-hidden className="h-0.5 w-4 rounded-full bg-line" />
+          <li className="rounded-full border border-line bg-paper px-3 py-1.5 text-muted">
+            {hasPractice ? (
+              <Link href={practiceHref} className="hover:text-brand">
+                2 · Practise
+              </Link>
+            ) : (
+              "2 · Practise"
+            )}
+          </li>
+        </ol>
+      </header>
 
-      <div className="mt-8">
+      <div className="mt-5">
         <custom.Lesson
           unitNumber={unit.number}
           unitTitle={unit.title}
@@ -111,6 +127,6 @@ export default async function SkillLearnPage({
           unitFocus={teachPack.focus}
         />
       </div>
-    </main>
+    </div>
   );
 }

@@ -3,6 +3,14 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { FormEvent, Suspense, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { AuthShell } from "@/components/AuthShell";
+import {
+  RoleComingSoon,
+  RolePicker,
+  isLiveRole,
+  type Role,
+} from "@/components/RolePicker";
 import { signUp } from "@/lib/auth-client";
 
 function safeNext(raw: string | null): string {
@@ -14,6 +22,7 @@ function SignupForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const next = safeNext(searchParams.get("next"));
+  const [role, setRole] = useState<Role>("student");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -22,6 +31,9 @@ function SignupForm() {
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
+    // Parent / Teacher are not available yet — only students reach auth.
+    // The role is never sent: new accounts default to STUDENT on the server.
+    if (!isLiveRole(role)) return;
     setLoading(true);
     setError(null);
     const { error: err } = await signUp.email({
@@ -40,66 +52,101 @@ function SignupForm() {
 
   return (
     <>
-      <h1
-        className="text-3xl text-ink"
-        style={{ fontFamily: "var(--font-fraunces), serif" }}
-      >
-        Create account
+      <p className="sz-eyebrow text-brand">Sign up · free</p>
+      <h1 className="mt-1 font-display text-3xl font-semibold leading-tight text-ink">
+        Create your account
       </h1>
-      <p className="mt-2 text-sm text-muted">
-        Sign up to save SmartScore, XP, and unit progress.
+      <p className="mt-1.5 text-sm text-muted">
+        Save your SmartScore, XP, streaks and unit progress.
       </p>
 
-      <form onSubmit={onSubmit} className="mt-8 grid gap-4">
-        <label className="grid gap-1.5 text-sm">
-          <span className="font-medium text-ink">Name</span>
-          <input
-            type="text"
-            required
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            className="rounded-2xl border border-line bg-white/90 px-4 py-3 outline-none ring-brand/30 focus:ring-2"
-          />
-        </label>
-        <label className="grid gap-1.5 text-sm">
-          <span className="font-medium text-ink">Email</span>
-          <input
-            type="email"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className="rounded-2xl border border-line bg-white/90 px-4 py-3 outline-none ring-brand/30 focus:ring-2"
-          />
-        </label>
-        <label className="grid gap-1.5 text-sm">
-          <span className="font-medium text-ink">Password</span>
-          <input
-            type="password"
-            required
-            minLength={8}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className="rounded-2xl border border-line bg-white/90 px-4 py-3 outline-none ring-brand/30 focus:ring-2"
-          />
-          <span className="text-xs text-muted">At least 8 characters.</span>
-        </label>
-        {error ? (
-          <p className="rounded-2xl bg-bad-soft px-4 py-3 text-sm text-bad">{error}</p>
-        ) : null}
-        <button
-          type="submit"
-          disabled={loading}
-          className="rounded-2xl bg-brand px-4 py-3 text-sm font-semibold text-white disabled:opacity-60"
-        >
-          {loading ? "Creating…" : "Sign up"}
-        </button>
-      </form>
+      <p className="sz-eyebrow mb-1.5 mt-5 text-muted">I am a</p>
+      <RolePicker value={role} onChange={setRole} />
 
-      <p className="mt-6 text-sm text-muted">
+      <AnimatePresence mode="wait" initial={false}>
+        {isLiveRole(role) ? (
+          <motion.form
+            key="student-form"
+            onSubmit={onSubmit}
+            className="mt-5 grid gap-3.5"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.18 }}
+          >
+            <label className="grid gap-1.5 text-sm">
+              <span className="font-semibold text-ink">Name</span>
+              <input
+                type="text"
+                required
+                autoComplete="name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                className="sz-input"
+              />
+            </label>
+            <label className="grid gap-1.5 text-sm">
+              <span className="font-semibold text-ink">Email</span>
+              <input
+                type="email"
+                required
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="sz-input"
+              />
+            </label>
+            <label className="grid gap-1.5 text-sm">
+              <span className="font-semibold text-ink">Password</span>
+              <input
+                type="password"
+                required
+                minLength={8}
+                autoComplete="new-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="sz-input"
+              />
+              <span className="text-xs text-muted">At least 8 characters.</span>
+            </label>
+            {error ? (
+              <motion.p
+                role="alert"
+                initial={{ opacity: 0, x: -8 }}
+                animate={{ opacity: 1, x: [0, -6, 6, -3, 0] }}
+                transition={{ duration: 0.35 }}
+                className="rounded-xl border border-bad/25 bg-bad-soft px-3.5 py-2.5 text-sm font-medium text-bad"
+              >
+                {error}
+              </motion.p>
+            ) : null}
+            <button
+              type="submit"
+              disabled={loading}
+              className="sz-btn sz-btn-primary mt-1 w-full py-3"
+            >
+              {loading ? "Creating…" : "Sign up as student"}
+            </button>
+          </motion.form>
+        ) : (
+          <motion.div
+            key={role}
+            className="mt-5"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.18 }}
+          >
+            <RoleComingSoon role={role} onUseStudent={() => setRole("student")} />
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <p className="mt-5 text-center text-sm text-muted">
         Already have an account?{" "}
         <Link
           href={`/login?next=${encodeURIComponent(next)}`}
-          className="font-semibold text-brand hover:underline"
+          className="font-bold text-brand hover:underline"
         >
           Log in
         </Link>
@@ -110,13 +157,10 @@ function SignupForm() {
 
 export default function SignupPage() {
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col px-5 py-12 sm:px-8">
-      <Link href="/" className="mb-8 text-sm font-semibold text-brand hover:underline">
-        ← StudyZone
-      </Link>
+    <AuthShell>
       <Suspense fallback={<p className="text-sm text-muted">Loading…</p>}>
         <SignupForm />
       </Suspense>
-    </main>
+    </AuthShell>
   );
 }

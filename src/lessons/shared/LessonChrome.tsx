@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { ArrowRightIcon } from "@/components/Icons";
+import { PulseRing } from "@/components/Motion";
 import { SMART_SCORE_TARGET } from "@/lib/smartScore";
 
 export function ScorePracticeBar({
@@ -23,14 +25,14 @@ export function ScorePracticeBar({
   isMcq?: boolean;
 }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-4 rounded-[1.25rem] border border-line bg-card px-5 py-4 shadow-[var(--shadow)]">
+    <div className="sz-surface flex flex-wrap items-center justify-between gap-4 rounded-[1.25rem] px-5 py-4">
       <div>
-        <p className="text-xs font-semibold uppercase tracking-wide text-muted">
+        <p className="sz-eyebrow text-muted">
           {isMcq ? `SmartScore · Level ${level}` : "Written practice"}
         </p>
         {isMcq ? (
           <>
-            <p className="mt-1 text-2xl font-bold text-ink">
+            <p className="mt-1 font-display text-3xl font-semibold leading-none text-ink">
               {smartScore}
               <span className="text-base font-medium text-muted">
                 {" "}
@@ -53,10 +55,7 @@ export function ScorePracticeBar({
         ) : null}
       </div>
       {hasPractice ? (
-        <Link
-          href={practiceHref}
-          className="rounded-2xl bg-brand px-5 py-3 text-sm font-semibold text-white shadow-[var(--shadow)]"
-        >
+        <Link href={practiceHref} className="sz-btn sz-btn-primary px-5 py-3">
           {practiceLabel}
         </Link>
       ) : null}
@@ -76,9 +75,11 @@ export function BottomPracticeCta({
     <div className="pt-2">
       <Link
         href={href}
-        className="flex w-full items-center justify-center rounded-[1.25rem] bg-brand px-6 py-4 text-sm font-semibold text-white shadow-[var(--shadow)]"
+        className="sz-btn sz-btn-gold relative w-full rounded-[1.25rem] px-6 py-4 text-[15px]"
       >
-        {label}
+        <PulseRing className="rounded-[1.25rem] border-2 border-accent" scale={1.05} />
+        {label.replace(/\s*→\s*$/, "")}
+        <ArrowRightIcon size={18} />
       </Link>
     </div>
   );

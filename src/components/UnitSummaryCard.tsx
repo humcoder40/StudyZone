@@ -3,7 +3,7 @@ import type { UnitSummary } from "@/lib/unitSummaries";
 /** Formatted chapter summary for students. */
 export function UnitSummaryCard({ summary }: { summary: UnitSummary }) {
   return (
-    <section className="mt-5 overflow-hidden rounded-[1.75rem] border border-line bg-card shadow-[var(--shadow)]">
+    <section className="overflow-hidden rounded-[1.5rem] border border-line bg-card shadow-[var(--shadow)]">
       <div className="relative overflow-hidden px-5 py-5 sm:px-6 sm:py-6">
         <div
           className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-brand/10 blur-2xl"

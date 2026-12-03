@@ -4,6 +4,15 @@ export const XP_CORRECT = 10;
 export const XP_SKILL_TARGET = 50;
 export const XP_UNIT_CLEAR = 100;
 
+/** Badge rules `awardPlayEvent` can actually grant (see below). */
+export const BADGE_RULE_KEYS = [
+  "first_correct",
+  "streak_3",
+  "streak_7",
+  "xp_100",
+  "unit_clear",
+] as const;
+
 export type PlayerHud = {
   xp: number;
   level: number;
@@ -30,34 +39,71 @@ export function levelFromXp(xp: number) {
   return Math.max(1, Math.floor(xp / 100) + 1);
 }
 
+const EMPTY_STATS = {
+  id: "offline",
+  userId: "",
+  xp: 0,
+  level: 1,
+  currentStreak: 0,
+  longestStreak: 0,
+  lastPlayedDate: null as string | null,
+  weeklyXp: 0,
+  weeklyXpWeek: null as string | null,
+  updatedAt: new Date(0),
+  createdAt: new Date(0),
+};
+
 export async function getOrCreatePlayerStats(userId: string) {
-  const existing = await prisma.playerStats.findUnique({ where: { userId } });
-  if (existing) return existing;
-  return prisma.playerStats.create({
-    data: { userId, xp: 0, level: 1 },
-  });
+  try {
+    const existing = await prisma.playerStats.findUnique({ where: { userId } });
+    if (existing) return existing;
+    return await prisma.playerStats.create({
+      data: { userId, xp: 0, level: 1 },
+    });
+  } catch (e) {
+    console.error("[player] getOrCreatePlayerStats failed", e);
+    return { ...EMPTY_STATS, userId };
+  }
 }
 
 export async function getPlayerHud(userId: string): Promise<PlayerHud> {
-  const stats = await getOrCreatePlayerStats(userId);
-  const week = isoWeekKey();
-  const weeklyXp = stats.weeklyXpWeek === week ? stats.weeklyXp : 0;
+  try {
+    const stats = await getOrCreatePlayerStats(userId);
+    const week = isoWeekKey();
+    const weeklyXp = stats.weeklyXpWeek === week ? stats.weeklyXp : 0;
 
-  const badges = await prisma.userBadge.findMany({
-    where: { userId },
-    orderBy: { earnedAt: "desc" },
-    take: 8,
-    select: { badge: { select: { slug: true, title: true } } },
-  });
+    let badges: { slug: string; title: string }[] = [];
+    try {
+      const rows = await prisma.userBadge.findMany({
+        where: { userId },
+        orderBy: { earnedAt: "desc" },
+        take: 8,
+        select: { badge: { select: { slug: true, title: true } } },
+      });
+      badges = rows.map((b) => b.badge);
+    } catch {
+      badges = [];
+    }
 
-  return {
-    xp: stats.xp,
-    level: stats.level,
-    currentStreak: stats.currentStreak,
-    longestStreak: stats.longestStreak,
-    weeklyXp,
-    badges: badges.map((b) => b.badge),
-  };
+    return {
+      xp: stats.xp,
+      level: stats.level,
+      currentStreak: stats.currentStreak,
+      longestStreak: stats.longestStreak,
+      weeklyXp,
+      badges,
+    };
+  } catch (e) {
+    console.error("[player] getPlayerHud failed", e);
+    return {
+      xp: 0,
+      level: 1,
+      currentStreak: 0,
+      longestStreak: 0,
+      weeklyXp: 0,
+      badges: [],
+    };
+  }
 }
 
 async function grantBadge(userId: string, ruleKey: string) {
@@ -83,6 +129,17 @@ export async function awardPlayEvent(args: {
   unitClearedNow: boolean;
 }) {
   const stats = await getOrCreatePlayerStats(args.userId);
+  if (stats.id === "offline") {
+    return {
+      xpGain: 0,
+      xp: 0,
+      level: 1,
+      currentStreak: 0,
+      longestStreak: 0,
+      weeklyXp: 0,
+      newBadges: [] as { slug: string; title: string }[],
+    };
+  }
   const today = utcDateKey();
   const week = isoWeekKey();
 

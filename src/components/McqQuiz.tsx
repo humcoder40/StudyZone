@@ -133,7 +133,7 @@ export function McqQuiz({
           animate={{ opacity: 1, x: 0 }}
           exit={reduce ? undefined : { opacity: 0, x: -18 }}
           transition={{ duration: 0.28 }}
-          className="rounded-3xl border border-line bg-card p-6 shadow-[var(--shadow)] backdrop-blur-md"
+          className="sz-surface rounded-[1.5rem] p-4 sm:p-6"
         >
           <p className="text-xs font-semibold tracking-wide text-brand uppercase">
             {sectionLabel[q.section]}
@@ -147,7 +147,7 @@ export function McqQuiz({
               const showWrong = selected && !isCorrect;
 
               let styles =
-                "border-line bg-white/80 hover:border-brand/40 hover:bg-brand-soft/40";
+                "border-line bg-paper shadow-[0_3px_0_rgba(21,36,28,0.1)] hover:border-brand/50 hover:bg-brand-soft/50";
               if (showCorrect) styles = "border-ok bg-ok-soft";
               if (showWrong) styles = "border-bad bg-bad-soft";
 
@@ -217,7 +217,7 @@ export function McqQuiz({
           type="button"
           disabled={index === 0}
           onClick={() => setIndex((i) => Math.max(0, i - 1))}
-          className="rounded-2xl border border-line bg-white/80 px-4 py-2.5 text-sm font-semibold disabled:opacity-40"
+          className="sz-btn sz-btn-ghost"
         >
           Previous
         </button>
@@ -225,7 +225,7 @@ export function McqQuiz({
           type="button"
           disabled={!answered || index === set.questions.length - 1}
           onClick={() => setIndex((i) => Math.min(set.questions.length - 1, i + 1))}
-          className="rounded-2xl bg-brand px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-40"
+          className="sz-btn sz-btn-primary px-6"
         >
           Next
         </button>
@@ -235,15 +235,12 @@ export function McqQuiz({
         <motion.div
           initial={reduce ? false : { opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="mt-8 rounded-3xl border border-brand/20 bg-brand-soft p-5"
+          className="glass-night mt-6 rounded-[1.5rem] p-5"
         >
-          <p
-            className="text-2xl text-ink"
-            style={{ fontFamily: "var(--font-fraunces), serif" }}
-          >
-            Set complete — {score}/10
+          <p className="font-display text-2xl font-semibold">
+            Set complete — {score}/{set.questions.length}
           </p>
-          <p className="mt-2 text-sm text-muted">
+          <p className="mt-2 text-sm text-night-muted">
             Review any question with Previous, or try another set above.
           </p>
         </motion.div>
